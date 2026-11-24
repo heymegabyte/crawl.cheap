@@ -4,10 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sync:theme-tools": "node scripts/sync-theme-tools.mjs",
+    "predeploy": "node scripts/sync-theme-tools.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4"
+  },
+  "dependencies": {
+    "@theme-tools/ui": "file:vendor/theme-tools/theme-tools-ui-1.0.74.tgz"
   }
 }

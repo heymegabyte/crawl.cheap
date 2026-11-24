@@ -28,12 +28,12 @@ import { fileURLToPath } from 'node:url';
 import { MEDIA_CSS } from '../vendor/theme-tools/blog/dist/media.js';
 import { SITE_CSS } from '../vendor/theme-tools/blog/dist/site.js';
 import { WIDGET_CSS } from '../vendor/theme-tools/blog/dist/widgets.js';
-
 const ALL_BLOG_CSS = `${WIDGET_CSS}\n${MEDIA_CSS}`;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(here, '../public/theme-tools.css');
 const PKG = resolve(here, '../vendor/theme-tools/blog/package.json');
+const UI_CSS = await readFile(resolve(here, '../node_modules/@theme-tools/ui/dist/styles.css'), 'utf8');
 
 // fuegol fire palette (sRGB → OKLCH, computed once; hue ~50° orange).
 //   #ff8a3d flame2  → oklch(75.0% .167 50.5)   — the primary accent (mark fill + wordmark)
@@ -149,7 +149,7 @@ const version = JSON.parse(await readFile(PKG, 'utf8')).version;
 // Drop the optional @font-face preamble (fuegol loads Google Fonts in-head already);
 // start at the :root token block, exactly as the ghost.claims chain does.
 const siteFromRoot = SITE_CSS.slice(SITE_CSS.indexOf(':root{'));
-const raw = `${siteFromRoot}\n${ALL_BLOG_CSS}`;
+const raw = `${siteFromRoot}\n${ALL_BLOG_CSS}\n${UI_CSS}`;
 const branded = rebrand(stripGlobalPageRules(raw));
 
 const banner = `/* fuegol.ink theme-tools component layer — generated from @theme.tools/blog v${version}.
@@ -157,7 +157,7 @@ const banner = `/* fuegol.ink theme-tools component layer — generated from @th
    Brand: fuegol FIRE-ORANGE (#ff8a3d, hue ~50°) remapped from the upstream cyan accent. */
 `;
 
-await writeFile(OUT, `${banner}${OKLCH_ROLES}\n${branded.trim()}\n`, 'utf8');
+await writeFile(OUT, `${banner}${branded.trim()}\n${OKLCH_ROLES.trim()}\n`, 'utf8');
 
 // Guardrails: the canonical component set must survive, and no stray cyan accent may leak.
 const final = await readFile(OUT, 'utf8');
