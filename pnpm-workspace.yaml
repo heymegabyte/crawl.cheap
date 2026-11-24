@@ -13,3 +13,6 @@ onlyBuiltDependencies:
 # the pnpm 11 ERR_PNPM_IGNORED_BUILDS error without attempting the (failing) build.
 ignoredBuiltDependencies:
   - canvas
+
+overrides:
+  "@theme-tools/shared-utils": "file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz"
