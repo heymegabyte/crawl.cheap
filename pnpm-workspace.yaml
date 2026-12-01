@@ -1,9 +1,6 @@
 packages:
   - 'apps/*'
   - 'packages/*'
-  # Explicit development links for canonical shared packages; production consumes immutable releases.
-  - '../theme.tools/packages/telemetry'
-  - '../theme.tools/packages/shared-utils'
 
 onlyBuiltDependencies:
   - esbuild
@@ -21,5 +18,5 @@ allowBuilds:
   esbuild: set this to true or false
 
 overrides:
-  "@theme.tools/scheduling": "file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz"
-  "@theme-tools/shared-utils": "file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz"
+  '@theme.tools/scheduling': 'file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz'
+  '@theme-tools/shared-utils': 'file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz'
