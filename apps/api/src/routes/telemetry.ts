@@ -98,6 +98,21 @@ route.post('/telemetry/events', async (c) => {
 
   const corr = resolveCorrelationContext(c.req.header('traceparent'));
   const router = createTelemetryRouter(c.env);
+  const span = parsed.data.genAiSpan;
+  const completedAt = Date.now();
+  const genAiSpan =
+    span?.model && span.promptTokens !== undefined && span.completionTokens !== undefined
+      ? {
+          name: span.name,
+          operationName: span.name,
+          requestModel: span.model,
+          inputTokens: span.promptTokens,
+          outputTokens: span.completionTokens,
+          ...(span.durationMs !== undefined && span.durationMs >= 0
+            ? { startTimeMs: completedAt - span.durationMs, endTimeMs: completedAt }
+            : {}),
+        }
+      : undefined;
   const report = await router.dispatchUnifiedEvent({
     eventName: parsed.data.eventName,
     sessionId: parsed.data.sessionId,
@@ -108,7 +123,7 @@ route.post('/telemetry/events', async (c) => {
     consent: parsed.data.consent ?? { analytics: true, marketing: false, errorReporting: true },
     properties: parsed.data.properties,
     error: parsed.data.error,
-    genAiSpan: parsed.data.genAiSpan,
+    genAiSpan,
   });
 
   c.header('traceparent', report.correlation.traceparent);

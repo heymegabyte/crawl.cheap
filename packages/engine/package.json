@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@theme.tools/telemetry": "file:../../../theme.tools/packages/telemetry",
+    "@theme.tools/telemetry": "file:../../vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz",
     "@cloudflare/puppeteer": "^1.4.0",
     "@crawlcheap/contracts": "workspace:*",
     "node-html-parser": "^6.1.13",

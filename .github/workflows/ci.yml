@@ -26,8 +26,9 @@ jobs:
         run: pnpm lint
       - name: Typecheck (all packages)
         run: pnpm -r --if-present typecheck
-      - name: Unit tests (engine + contracts)
+      - name: Unit tests (engine, contracts, telemetry route)
         run: |
           pnpm rebuild esbuild
           pnpm --filter @crawlcheap/engine test
           pnpm --filter @crawlcheap/contracts test
+          pnpm --filter @crawlcheap/api exec vitest run test/telemetry-route.test.ts

@@ -109,22 +109,13 @@
     "fullCatalogEnabled": true,
     "componentCount": 100,
     "postIndex": "content/posts/index.json",
-    "routes": [
-      "/blog",
-      "/blog/:slug",
-      "/blog/:slug/edit",
-      "/blog/api/:slug"
-    ]
+    "routes": ["/blog", "/blog/:slug", "/blog/:slug/edit", "/blog/api/:slug"]
   },
   "voiceAndMediaEngine": {
     "package": "@theme.tools/media-video",
     "primaryProvider": "voicekit",
     "creditsGrantUsd": 17000,
-    "fallbackChain": [
-      "voicekit",
-      "melotts-workers-ai",
-      "piper-local"
-    ],
+    "fallbackChain": ["voicekit", "melotts-workers-ai", "piper-local"],
     "replacesDeprecated": "elevenlabs"
   },
   "telemetry8Pillar": {
@@ -149,11 +140,7 @@
     "rateLimitRules": 1,
     "securityHeaders": 4,
     "cacheRules": 2,
-    "compressionAlgorithms": [
-      "zstd",
-      "brotli",
-      "gzip"
-    ],
+    "compressionAlgorithms": ["zstd", "brotli", "gzip"],
     "configRules": 1,
     "urlNormalizationScope": "both",
     "zoneSettingsCount": 25
