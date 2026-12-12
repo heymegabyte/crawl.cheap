@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import { BatchScrapeRequestSchema } from '@crawlcheap/contracts';
+import { V2BatchScrapeRequestSchema } from '@crawlcheap/contracts';
 import type { Env } from '../env';
 import { markActiveCrawlFinished, registerActiveCrawl, type CrawlStatusResult } from '../crawl-do';
 import { fail, parseBody, assertUuidOrFail } from '../lib/respond';
@@ -40,7 +40,7 @@ function origin(c: Context<{ Bindings: Env; Variables: Vars }>): string {
 route.post('/batch/scrape', async (c) => {
   const denied = gate(c);
   if (denied) return denied;
-  const parsed = await parseBody(c, BatchScrapeRequestSchema);
+  const parsed = await parseBody(c, V2BatchScrapeRequestSchema);
   if (!parsed.ok) return parsed.response;
 
   const malformed = parsed.data.urls.filter((u) => {
