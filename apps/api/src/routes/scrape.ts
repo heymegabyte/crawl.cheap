@@ -45,6 +45,7 @@ route.post('/scrape', async (c) => {
   const ct = fmts.find(
     (f) => f === 'changeTracking' || (typeof f === 'object' && f.type === 'changeTracking'),
   );
+  const hasProductFormat = fmts.includes('product');
   const hasActions = Array.isArray(parsed.data.actions) && parsed.data.actions.length > 0;
   // changeTracking must run fresh (it diffs against history); actions have side effects.
   const cacheable = Boolean(c.env.ARTIFACTS) && !ct && !hasActions;
@@ -53,7 +54,11 @@ route.post('/scrape', async (c) => {
   const zeroRetention = parsed.data.zeroDataRetention === true;
   const key =
     cacheable || isLockdown
-      ? await cacheKey(parsed.data.url, parsed.data as Record<string, unknown>)
+      ? await cacheKey(
+          parsed.data.url,
+          parsed.data as Record<string, unknown>,
+          hasProductFormat ? 'product-variants-v1' : undefined,
+        )
       : null;
 
   try {
@@ -64,9 +69,12 @@ route.post('/scrape', async (c) => {
       const r2Cached = key
         ? await readCache(c.env, key, maxAge > 0 ? maxAge : 7 * 86400_000)
         : null;
-      const memCached = [...recentScrapeJobs.values()].find(
-        (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
-      );
+      // The URL-only recent-job index cannot establish the product response revision.
+      const memCached = hasProductFormat
+        ? null
+        : [...recentScrapeJobs.values()].find(
+            (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
+          );
       const hit = r2Cached ?? memCached ?? null;
       if (!hit) {
         return fail(
@@ -105,7 +113,7 @@ route.post('/scrape', async (c) => {
       }
     }
 
-    const { document, strategy } = await scrape(parsed.data, engineEnv(c.env));
+    const { document, strategy } = await scrape(parsed.data, engineEnv(c.env), 'variants');
     c.header('x-crawlcheap-strategy', strategy);
     if (key && maxAge > 0) document.metadata = { ...document.metadata, cacheState: 'miss' };
 
@@ -196,7 +204,19 @@ route.get('/scrape/:jobId', async (c) => {
   const durable = await getScrapeJob(c.env.DB, jobId);
   const doc = durable?.document ?? recentScrapeJobs.get(jobId);
   if (!doc) return fail(c, 404, 'Scrape job not found.', 'BAD_REQUEST');
-  return c.json({ success: true as const, data: doc });
+  const { product, ...data } = doc;
+  // Historical jobs can contain the old metadata-only product extension.
+  // A v2 readback can omit that optional field without rewriting the saved document.
+  const compatibleProduct =
+    product === null ||
+    (typeof product === 'object' &&
+      'title' in product &&
+      typeof product.title === 'string' &&
+      'url' in product &&
+      typeof product.url === 'string' &&
+      'variants' in product &&
+      Array.isArray(product.variants));
+  return c.json({ success: true as const, data: compatibleProduct ? doc : data });
 });
 
 // POST /v2/scrape/:jobId/interact — interact with the browser session associated with a scrape job

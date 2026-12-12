@@ -100,13 +100,13 @@
           "at": "POST /batch/scrape.requestBody.content.application/json.schema.allOf[0].properties.ignoreInvalidURLs.default",
           "kind": "value",
           "mechanicalClassification": "value",
-          "disposition": "Behavioral incompatibility. Omitted flag defaults to true locally and false upstream."
+          "disposition": "Candidate fixture verified: omitted and explicit false reject mixed invalid URLs before registration. Explicit true skips invalid URLs. Legacy v1 behavior remains unchanged."
         },
         {
           "at": "POST /batch/scrape.requestBody.content.application/json.schema.allOf[0].properties.ignoreInvalidURLs.description",
           "kind": "value",
           "mechanicalClassification": "documentation",
-          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+          "disposition": "Candidate fixture verified: omitted and explicit false reject mixed invalid URLs before registration. Explicit true skips invalid URLs. Legacy v1 behavior remains unchanged."
         }
       ]
     },
@@ -308,43 +308,43 @@
           "at": "schema ScrapeResponse.properties.data.properties.branding.properties.images.properties.logoHref",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate fixture verified: linked HTTP(S) destination and observed accessible label are emitted when available."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.branding.properties.images.properties.logoAlt",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate fixture verified: linked HTTP(S) destination and observed accessible label are emitted when available."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.gtin",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate engine fixture verified: emitted when present in the selected structured product record or its offer."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.mpn",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate engine fixture verified: emitted when present in the selected structured product record or its offer."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.condition",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate engine fixture verified: emitted when present in the selected structured product record or its offer."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.availability.properties.inStock.nullable",
           "kind": "added",
           "mechanicalClassification": "additive",
-          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+          "disposition": "Candidate direct and saved-scrape fixtures verified: unknown availability is null and conforms to December. The retained November schema rejects the same response. Legacy SDK coercion remains unverified."
         },
         {
           "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.availability.properties.inStock.description",
           "kind": "value",
           "mechanicalClassification": "documentation",
-          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+          "disposition": "Candidate direct and saved-scrape fixtures verified: unknown availability is null and conforms to December. The retained November schema rejects the same response. Legacy SDK coercion remains unverified."
         }
       ]
     },
