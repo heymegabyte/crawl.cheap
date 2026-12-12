@@ -1311,8 +1311,7 @@ export async function getParseUploadBytes(
       if (obj) {
         return {
           bytes: await obj.arrayBuffer(),
-          contentType:
-            obj.httpMetadata?.contentType ?? slot.contentType,
+          contentType: obj.httpMetadata?.contentType ?? slot.contentType,
           filename: slot.filename,
         };
       }

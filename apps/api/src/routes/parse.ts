@@ -146,54 +146,62 @@ route.post('/parse/upload-url', async (c) => {
 });
 
 // PUT /v2/parse/upload/:id — store raw document bytes in R2 (`ARTIFACTS`) and D1 (`parse_uploads`)
-route.put('/parse/upload/:id', bodyLimit({
-  maxSize: MAX_BYTES,
-  onError: (c) => fail(c, 413, 'File exceeds the 50 MB limit.', 'BAD_REQUEST'),
-}), async (c) => {
-  const id = c.req.param('id');
-  const invalid = assertUuidOrFail(c, id);
-  if (invalid) return invalid;
-  const contentType = c.req.header('content-type') || 'application/octet-stream';
-  const bytes = await c.req.arrayBuffer();
-  if (bytes.byteLength > MAX_BYTES) {
-    return fail(c, 400, 'File exceeds the 50 MB limit.', 'BAD_REQUEST');
-  }
-  const stored = await storeParseUploadBytes(c.env.DB, c.env.ARTIFACTS, id, bytes, contentType);
-  if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
-  return c.json({
-    success: true as const,
-    id,
-    sizeBytes: bytes.byteLength,
-    status: 'uploaded',
-  });
-});
+route.put(
+  '/parse/upload/:id',
+  bodyLimit({
+    maxSize: MAX_BYTES,
+    onError: (c) => fail(c, 413, 'File exceeds the 50 MB limit.', 'BAD_REQUEST'),
+  }),
+  async (c) => {
+    const id = c.req.param('id');
+    const invalid = assertUuidOrFail(c, id);
+    if (invalid) return invalid;
+    const contentType = c.req.header('content-type') || 'application/octet-stream';
+    const bytes = await c.req.arrayBuffer();
+    if (bytes.byteLength > MAX_BYTES) {
+      return fail(c, 400, 'File exceeds the 50 MB limit.', 'BAD_REQUEST');
+    }
+    const stored = await storeParseUploadBytes(c.env.DB, c.env.ARTIFACTS, id, bytes, contentType);
+    if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
+    return c.json({
+      success: true as const,
+      id,
+      sizeBytes: bytes.byteLength,
+      status: 'uploaded',
+    });
+  },
+);
 
 // Hosted MCP clients send a multipart file to the same expiring upload capability.
-route.post('/parse/upload/:id', bodyLimit({
-  maxSize: MAX_BYTES + MAX_MULTIPART_OVERHEAD,
-  onError: (c) => fail(c, 413, 'Multipart body exceeds the upload limit.', 'BAD_REQUEST'),
-}), async (c) => {
-  const id = c.req.param('id');
-  const invalid = assertUuidOrFail(c, id);
-  if (invalid) return invalid;
-  if (!c.req.header('content-type')?.startsWith('multipart/form-data;')) {
-    return fail(c, 400, 'Expected a multipart file upload.', 'BAD_REQUEST');
-  }
-  const form = await c.req.formData().catch(() => null);
-  const file = form?.get('file') as File | string | null | undefined;
-  if (!file || typeof file === 'string' || file.size === 0 || file.size > MAX_BYTES) {
-    return fail(c, 400, 'Provide a file no larger than 50 MB.', 'BAD_REQUEST');
-  }
-  const stored = await storeParseUploadBytes(
-    c.env.DB,
-    c.env.ARTIFACTS,
-    id,
-    await file.arrayBuffer(),
-    file.type || 'application/octet-stream',
-  );
-  if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
-  return c.body(null, 204);
-});
+route.post(
+  '/parse/upload/:id',
+  bodyLimit({
+    maxSize: MAX_BYTES + MAX_MULTIPART_OVERHEAD,
+    onError: (c) => fail(c, 413, 'Multipart body exceeds the upload limit.', 'BAD_REQUEST'),
+  }),
+  async (c) => {
+    const id = c.req.param('id');
+    const invalid = assertUuidOrFail(c, id);
+    if (invalid) return invalid;
+    if (!c.req.header('content-type')?.startsWith('multipart/form-data;')) {
+      return fail(c, 400, 'Expected a multipart file upload.', 'BAD_REQUEST');
+    }
+    const form = await c.req.formData().catch(() => null);
+    const file = form?.get('file') as File | string | null | undefined;
+    if (!file || typeof file === 'string' || file.size === 0 || file.size > MAX_BYTES) {
+      return fail(c, 400, 'Provide a file no larger than 50 MB.', 'BAD_REQUEST');
+    }
+    const stored = await storeParseUploadBytes(
+      c.env.DB,
+      c.env.ARTIFACTS,
+      id,
+      await file.arrayBuffer(),
+      file.type || 'application/octet-stream',
+    );
+    if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
+    return c.body(null, 204);
+  },
+);
 
 /**
  * Document parse. Accepts:

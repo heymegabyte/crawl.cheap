@@ -194,42 +194,56 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
       API: { fetch: (request: Request) => app.fetch(request, TEST_ENV) },
     } as unknown as McpEnv;
     const authorization = `Bearer ${apiKey}`;
-    const start = await tool.handler({
-      filePath: '/local/path/sample.csv',
-      contentType: 'text/csv',
-      objective: 'Read pricing',
-      conversationId: 'pricing-session',
-    }, env, authorization);
+    const start = await tool.handler(
+      {
+        filePath: '/local/path/sample.csv',
+        contentType: 'text/csv',
+        objective: 'Read pricing',
+        conversationId: 'pricing-session',
+      },
+      env,
+      authorization,
+    );
     if (!Array.isArray(start)) throw new Error('Expected upload instructions');
     const { upload, nextToolCall } = JSON.parse(start[0].text);
     expect(upload.method).toBe('POST');
     expect(nextToolCall.arguments).toEqual({ uploadRef: upload.uploadRef });
 
     for (const method of ['PUT', 'POST']) {
-      const tooLarge = await app.fetch(new Request(upload.uploadUrl, {
-        method,
-        headers: { 'content-length': String(51 * 1024 * 1024) },
-        body: 'oversized declared body',
-      }), TEST_ENV);
+      const tooLarge = await app.fetch(
+        new Request(upload.uploadUrl, {
+          method,
+          headers: { 'content-length': String(51 * 1024 * 1024) },
+          body: 'oversized declared body',
+        }),
+        TEST_ENV,
+      );
       expect(tooLarge.status).toBe(413);
     }
 
     const form = new FormData();
     form.append('file', new Blob(['Tier,Price\nHobby,9.50'], { type: 'text/csv' }), 'sample.csv');
-    const uploadResponse = await app.fetch(new Request(upload.uploadUrl, {
-      method: upload.method,
-      headers: upload.headers,
-      body: form,
-    }), TEST_ENV);
+    const uploadResponse = await app.fetch(
+      new Request(upload.uploadUrl, {
+        method: upload.method,
+        headers: upload.headers,
+        body: form,
+      }),
+      TEST_ENV,
+    );
     expect(uploadResponse.status).toBe(204);
 
     const other = await apiCall('/idmux', { body: { name: 'separate-upload-team' } });
-    await expect(tool.handler(nextToolCall.arguments, env, `Bearer ${other.body.apiKey}`))
-      .rejects.toThrow(/not found/i);
-    await expect(tool.handler(nextToolCall.arguments, env))
-      .rejects.toThrow(/authentication/i);
+    await expect(
+      tool.handler(nextToolCall.arguments, env, `Bearer ${other.body.apiKey}`),
+    ).rejects.toThrow(/not found/i);
+    await expect(tool.handler(nextToolCall.arguments, env)).rejects.toThrow(/authentication/i);
 
-    const result = await tool.handler({ ...nextToolCall.arguments, objective: 'Read pricing' }, env, authorization);
+    const result = await tool.handler(
+      { ...nextToolCall.arguments, objective: 'Read pricing' },
+      env,
+      authorization,
+    );
     if (!Array.isArray(result)) throw new Error('Expected parsed document');
     expect(JSON.parse(result[0].text).data.markdown).toContain('| Hobby | 9.50 |');
   });
@@ -237,21 +251,30 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
   it('enforces MCP domain filters and returns structured search results', async () => {
     const tool = TOOLS.find((candidate) => candidate.name === 'firecrawl_search')!;
     const env = {
-      API: { fetch: (request: Request) => app.fetch(request, { ...TEST_ENV, EXA_API_KEY: 'test-exa-key' }) },
+      API: {
+        fetch: (request: Request) =>
+          app.fetch(request, { ...TEST_ENV, EXA_API_KEY: 'test-exa-key' }),
+      },
     } as unknown as McpEnv;
-    vi.mocked(globalThis.fetch).mockImplementationOnce(async () => Response.json({
-      results: [
-        { url: 'https://docs.example.com/accepted', title: 'Allowed docs' },
-        { url: 'https://blocked.example.com/rejected', title: 'Excluded docs' },
-        { url: 'https://notexample.com/rejected', title: 'Outside domain boundary' },
-      ],
-    }));
+    vi.mocked(globalThis.fetch).mockImplementationOnce(async () =>
+      Response.json({
+        results: [
+          { url: 'https://docs.example.com/accepted', title: 'Allowed docs' },
+          { url: 'https://blocked.example.com/rejected', title: 'Excluded docs' },
+          { url: 'https://notexample.com/rejected', title: 'Outside domain boundary' },
+        ],
+      }),
+    );
 
-    const result = await tool.handler({
-      query: 'example docs',
-      includeDomains: ['example.com'],
-      excludeDomains: ['blocked.example.com'],
-    }, env, `Bearer ${apiKey}`);
+    const result = await tool.handler(
+      {
+        query: 'example docs',
+        includeDomains: ['example.com'],
+        excludeDomains: ['blocked.example.com'],
+      },
+      env,
+      `Bearer ${apiKey}`,
+    );
 
     if (Array.isArray(result)) throw new Error('Expected structured search data');
     expect(result.structuredContent).toMatchObject({
@@ -264,25 +287,34 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
 
   it('keeps multi-format scrape data and discovered map links in MCP results', async () => {
     const scrapeTool = TOOLS.find((tool) => tool.name === 'firecrawl_scrape')!;
-    const scrapeResult = await scrapeTool.handler({
-      url: 'https://docs.firecrawl.dev/introduction',
-      formats: ['markdown', 'links'],
-    }, {});
+    const scrapeResult = await scrapeTool.handler(
+      {
+        url: 'https://docs.firecrawl.dev/introduction',
+        formats: ['markdown', 'links'],
+      },
+      {},
+    );
     if (Array.isArray(scrapeResult)) throw new Error('Expected structured scrape data');
     expect(scrapeResult.structuredContent).toMatchObject({
       markdown: expect.stringContaining('Firecrawl Documentation'),
       links: expect.arrayContaining(['https://docs.firecrawl.dev/introduction']),
     });
 
-    vi.mocked(globalThis.fetch).mockImplementationOnce(async () => new Response(
-      '<html><main><h1>Contact fixture</h1><p>Email test-person@example.com for information.</p></main></html>',
-      { headers: { 'content-type': 'text/html' } },
-    ));
-    const redacted = await scrapeTool.handler({
-      url: 'https://docs.firecrawl.dev/contact-fixture',
-      formats: ['markdown'],
-      redactPII: true,
-    }, {});
+    vi.mocked(globalThis.fetch).mockImplementationOnce(
+      async () =>
+        new Response(
+          '<html><main><h1>Contact fixture</h1><p>Email test-person@example.com for information.</p></main></html>',
+          { headers: { 'content-type': 'text/html' } },
+        ),
+    );
+    const redacted = await scrapeTool.handler(
+      {
+        url: 'https://docs.firecrawl.dev/contact-fixture',
+        formats: ['markdown'],
+        redactPII: true,
+      },
+      {},
+    );
     if (Array.isArray(redacted)) throw new Error('Expected structured scrape data');
     expect(redacted.structuredContent.markdown).toContain('[REDACTED_EMAIL]');
     expect(redacted.structuredContent.markdown).not.toContain('test-person@example.com');
@@ -319,7 +351,9 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
         expect((await apiCall(`${job}/errors`, { apiKey })).status).toBe(200);
       }
       await waitForCrawlOrBatch(`/v2/${path}`, started.body.id, apiKey);
-      expect((await apiCall(`/v2/${path}/${started.body.id}`, { apiKey })).body.status).toBe('completed');
+      expect((await apiCall(`/v2/${path}/${started.body.id}`, { apiKey })).body.status).toBe(
+        'completed',
+      );
     }
   });
 
@@ -329,14 +363,18 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
     } as unknown as McpEnv;
     const authorization = `Bearer ${apiKey}`;
     const crawlTool = TOOLS.find((tool) => tool.name === 'firecrawl_crawl')!;
-    const started = await crawlTool.handler({
-      url: 'https://docs.firecrawl.dev/introduction',
-      limit: 1,
-      allowExternalLinks: false,
-      ignoreQueryParameters: true,
-      maxConcurrency: 2,
-      objective: 'Find documentation',
-    }, env, authorization);
+    const started = await crawlTool.handler(
+      {
+        url: 'https://docs.firecrawl.dev/introduction',
+        limit: 1,
+        allowExternalLinks: false,
+        ignoreQueryParameters: true,
+        maxConcurrency: 2,
+        objective: 'Find documentation',
+      },
+      env,
+      authorization,
+    );
     if (Array.isArray(started)) throw new Error('Expected structured crawl data');
     const { id } = started.structuredContent;
     expect(id).toEqual(expect.any(String));
@@ -350,8 +388,9 @@ describe('Official Firecrawl E2E Suite — idmux + v1 + v2 + OpenAPI 100% Contra
       next: null,
       pagesInThisPage: 1,
     });
-    await expect(statusTool.handler({ id: crypto.randomUUID() }, env, authorization))
-      .rejects.toThrow('Crawl job not found');
+    await expect(
+      statusTool.handler({ id: crypto.randomUUID() }, env, authorization),
+    ).rejects.toThrow('Crawl job not found');
   });
 
   // ───────────────────────────────────────────────────────────────────────────

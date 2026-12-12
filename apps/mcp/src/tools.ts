@@ -26,12 +26,14 @@ async function apiFetch(
 }
 
 const MAX_PARSE_UPLOAD_BYTES = 50 * 1024 * 1024;
-const hostedParseInput = z.object({
-  filePath: z.string().min(1).optional(),
-  uploadRef: z.string().uuid().optional(),
-  contentType: z.string().min(1).optional(),
-  declaredSizeBytes: z.number().int().positive().max(MAX_PARSE_UPLOAD_BYTES).optional(),
-}).strict();
+const hostedParseInput = z
+  .object({
+    filePath: z.string().min(1).optional(),
+    uploadRef: z.string().uuid().optional(),
+    contentType: z.string().min(1).optional(),
+    declaredSizeBytes: z.number().int().positive().max(MAX_PARSE_UPLOAD_BYTES).optional(),
+  })
+  .strict();
 
 async function parseMcpDocument(
   args: Record<string, unknown>,
@@ -52,15 +54,18 @@ async function parseMcpDocument(
   const filename = filePath?.split(/[\\/]/).pop();
   if (filePath && !filename) throw new Error('filePath must end with a filename.');
   const path = filePath ? '/v2/parse/upload-url' : '/v2/parse';
-  const body = filePath
-    ? { filename, contentType }
-    : { uploadId: uploadRef, contentType };
-  const response = await apiFetch(env, path, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  }, auth);
-  const result = await response.json() as {
+  const body = filePath ? { filename, contentType } : { uploadId: uploadRef, contentType };
+  const response = await apiFetch(
+    env,
+    path,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    auth,
+  );
+  const result = (await response.json()) as {
     success?: boolean;
     error?: string;
     uploadId?: string;
@@ -71,26 +76,30 @@ async function parseMcpDocument(
     throw new Error(result.error ?? `Document parsing request failed (${response.status}).`);
   }
   if (uploadRef) return [{ type: 'text', text: JSON.stringify(result) }];
-  if (!result.uploadId || !result.uploadUrl) throw new Error('Upload instructions are unavailable.');
+  if (!result.uploadId || !result.uploadUrl)
+    throw new Error('Upload instructions are unavailable.');
 
-  return [{
-    type: 'text',
-    text: JSON.stringify({
-      success: true,
-      mode: 'upload',
-      message: 'Send the document to uploadUrl as a multipart file field, then call firecrawl_parse with uploadRef.',
-      upload: {
-        method: 'POST',
-        headers: {},
-        fields: {},
-        uploadUrl: result.uploadUrl,
-        uploadRef: result.uploadId,
-        expiresAt: result.expiresAt,
-        maxSizeBytes: MAX_PARSE_UPLOAD_BYTES,
-      },
-      nextToolCall: { name: 'firecrawl_parse', arguments: { uploadRef: result.uploadId } },
-    }),
-  }];
+  return [
+    {
+      type: 'text',
+      text: JSON.stringify({
+        success: true,
+        mode: 'upload',
+        message:
+          'Send the document to uploadUrl as a multipart file field, then call firecrawl_parse with uploadRef.',
+        upload: {
+          method: 'POST',
+          headers: {},
+          fields: {},
+          uploadUrl: result.uploadUrl,
+          uploadRef: result.uploadId,
+          expiresAt: result.expiresAt,
+          maxSizeBytes: MAX_PARSE_UPLOAD_BYTES,
+        },
+        nextToolCall: { name: 'firecrawl_parse', arguments: { uploadRef: result.uploadId } },
+      }),
+    },
+  ];
 }
 
 const sleepMs = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -229,10 +238,12 @@ async function proxySearch(
 export class NotImplemented extends Error {}
 
 export type McpContent = Array<{ type: 'text'; text: string }>;
-type McpToolResult = McpContent | {
-  content: McpContent;
-  structuredContent: Record<string, unknown>;
-};
+type McpToolResult =
+  | McpContent
+  | {
+      content: McpContent;
+      structuredContent: Record<string, unknown>;
+    };
 export type ToolProfile = 'full' | 'search' | 'keyless';
 
 export interface McpTool {
@@ -255,7 +266,15 @@ const scrapeSchema = {
           {
             type: 'string',
             enum: [
-              'markdown', 'html', 'rawHtml', 'links', 'images', 'summary', 'branding', 'screenshot', 'json',
+              'markdown',
+              'html',
+              'rawHtml',
+              'links',
+              'images',
+              'summary',
+              'branding',
+              'screenshot',
+              'json',
             ],
           },
           {
@@ -321,7 +340,9 @@ const toolDefinitions: McpTool[] = [
         '';
       const header = `[crawl.cheap scrape · ${strategy} · ${document.metadata.statusCode}] ${document.url ?? ''}`;
       return {
-        content: [{ type: 'text', text: `${header}\n\n${text || JSON.stringify(document, null, 2)}` }],
+        content: [
+          { type: 'text', text: `${header}\n\n${text || JSON.stringify(document, null, 2)}` },
+        ],
         structuredContent: document,
       };
     },
@@ -347,7 +368,12 @@ const toolDefinitions: McpTool[] = [
     handler: async (args, env) => {
       const links = await mapSite(args as never, engineEnv(env));
       return {
-        content: [{ type: 'text', text: `Found ${links.length} URLs:\n${links.map((l) => l.url).join('\n')}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Found ${links.length} URLs:\n${links.map((l) => l.url).join('\n')}`,
+          },
+        ],
         structuredContent: { links },
       };
     },
@@ -364,10 +390,25 @@ const toolDefinitions: McpTool[] = [
         query: { type: 'string' },
         limit: { type: 'number' },
         sources: { type: 'array', items: { type: 'string' } },
-        categories: { type: 'array', items: { enum: ['github', 'research', 'pdf', 'developer', 'gov'] } },
-        includeDomains: { type: 'array', items: { type: 'string' }, description: 'Only return these domains and their subdomains.' },
-        excludeDomains: { type: 'array', items: { type: 'string' }, description: 'Exclude these domains and their subdomains.' },
-        scrapeOptions: { type: 'object', description: 'Scrape matching pages using the requested outputs, such as formats: ["markdown"].' },
+        categories: {
+          type: 'array',
+          items: { enum: ['github', 'research', 'pdf', 'developer', 'gov'] },
+        },
+        includeDomains: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Only return these domains and their subdomains.',
+        },
+        excludeDomains: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Exclude these domains and their subdomains.',
+        },
+        scrapeOptions: {
+          type: 'object',
+          description:
+            'Scrape matching pages using the requested outputs, such as formats: ["markdown"].',
+        },
         tbs: { type: 'string' },
       },
       required: ['query'],
@@ -551,7 +592,12 @@ const toolDefinitions: McpTool[] = [
         {},
         auth,
       );
-      if (!res.ok) throw new Error(res.status === 404 ? 'Crawl job not found.' : `Crawl status request failed (${res.status}).`);
+      if (!res.ok)
+        throw new Error(
+          res.status === 404
+            ? 'Crawl job not found.'
+            : `Crawl status request failed (${res.status}).`,
+        );
       const s = (await res.json()) as Record<string, unknown>;
       const data = (s.data as unknown[]) ?? [];
       const structuredContent = { ...s, id: s.id ?? id, pagesInThisPage: data.length, data };
@@ -726,8 +772,16 @@ const toolDefinitions: McpTool[] = [
         data: { type: 'string', description: 'Inline document content to parse.' },
         filename: { type: 'string' },
         contentType: { type: 'string' },
-        filePath: { type: 'string', description: 'Local path of the file to upload. The server uses only the final filename segment.' },
-        uploadRef: { type: 'string', format: 'uuid', description: 'Reference returned by the first hosted upload call.' },
+        filePath: {
+          type: 'string',
+          description:
+            'Local path of the file to upload. The server uses only the final filename segment.',
+        },
+        uploadRef: {
+          type: 'string',
+          format: 'uuid',
+          description: 'Reference returned by the first hosted upload call.',
+        },
         declaredSizeBytes: { type: 'integer', minimum: 1, maximum: MAX_PARSE_UPLOAD_BYTES },
       },
     },
@@ -1087,8 +1141,14 @@ export const TOOLS = toolDefinitions.map((tool): McpTool => {
       ...tool.inputSchema,
       properties: {
         ...(tool.inputSchema.properties as Record<string, unknown>),
-        objective: { type: 'string', description: 'Optional client context. Does not change execution.' },
-        conversationId: { type: 'string', description: 'Optional client context. Does not change execution.' },
+        objective: {
+          type: 'string',
+          description: 'Optional client context. Does not change execution.',
+        },
+        conversationId: {
+          type: 'string',
+          description: 'Optional client context. Does not change execution.',
+        },
       },
     },
     handler: ({ objective: _objective, conversationId: _conversationId, ...args }, env, auth) =>
