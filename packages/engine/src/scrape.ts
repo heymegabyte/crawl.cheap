@@ -13,6 +13,7 @@ import {
 import { extractMetadata } from './metadata';
 import { htmlToMarkdown, stripBase64Images } from './html-to-markdown';
 import { chunkMarkdown, computeTokenStats, extractJsonLd } from './chunker';
+import { extractProduct } from './extract-product';
 import { browserAvailable, browserQuickAction, browserScreenshot } from './browser';
 import { scrapeWithActions, puppeteerAvailable } from './interact';
 import { extractWithAI, extractAvailable } from './extract-ai';
@@ -356,6 +357,9 @@ async function scrapeInner(request: ScrapeRequest, env: EngineEnv): Promise<Scra
     );
   const branding = wantBranding ? extractBranding(root, finalUrl, metadata) : undefined;
 
+  const product = formats.has('product')
+    ? extractProduct(extractJsonLd(root), finalUrl)
+    : undefined;
   const content = selectContent(root, {
     onlyMainContent: options.onlyMainContent,
     includeTags: options.includeTags,
@@ -454,15 +458,7 @@ async function scrapeInner(request: ScrapeRequest, env: EngineEnv): Promise<Scra
     }
     doc.video = [...videoUrls];
   }
-  if (formats.has('product')) {
-    doc.product = {
-      name: metadata.ogTitle ?? metadata.title ?? 'Web Product',
-      description: metadata.ogDescription ?? metadata.description ?? summarize(markdown),
-      url: finalUrl,
-      image: metadata.ogImage ?? images[0] ?? null,
-      currency: 'USD',
-    };
-  }
+  if (product !== undefined) doc.product = product;
   if (formats.has('menu')) {
     const navItems = root
       .querySelectorAll('nav a, header a')

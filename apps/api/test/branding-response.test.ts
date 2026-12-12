@@ -6,13 +6,13 @@ import scrape from '../src/routes/scrape';
 
 afterEach(() => vi.restoreAllMocks());
 
-it('returns observed branding image metadata from the scrape endpoint', async () => {
+async function scrapeFixture(head: string, header: string, formats: string[]) {
   const url = 'https://example.test/fixture';
   const fetchPage = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     expect(String(input)).toBe(url);
     return new Response(
-      `<html><head><title>Fixture</title><meta property="og:site_name" content="Fixture Brand"></head>
-       <body><header><a href="/brand"><img src="/logo.svg" alt="Fixture Logo"></a></header>
+      `<html><head><title>Fixture</title>${head}</head>
+       <body><header>${header}</header>
        <main><h1>Fixture</h1><p>${'Fixture content for local extraction. '.repeat(20)}</p></main></body></html>`,
       { headers: { 'content-type': 'text/html' } },
     );
@@ -28,12 +28,22 @@ it('returns observed branding image metadata from the scrape endpoint', async ()
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url, formats: ['branding'] }),
+      body: JSON.stringify({ url, formats }),
     },
     {},
   );
+  expect(fetchPage).toHaveBeenCalledOnce();
   expect(result.status).toBe(200);
-  expect(await result.json()).toMatchObject({
+  return result.json();
+}
+
+it('returns observed branding image metadata from the scrape endpoint', async () => {
+  const result = await scrapeFixture(
+    '<meta property="og:site_name" content="Fixture Brand">',
+    '<a href="/brand"><img src="/logo.svg" alt="Fixture Logo"></a>',
+    ['branding'],
+  );
+  expect(result).toMatchObject({
     success: true,
     data: {
       branding: {
@@ -47,5 +57,22 @@ it('returns observed branding image metadata from the scrape endpoint', async ()
       },
     },
   });
-  expect(fetchPage).toHaveBeenCalledOnce();
+});
+
+it('extracts product information before HTML sanitization removes metadata', async () => {
+  const result = await scrapeFixture(
+    '<script type="application/ld+json">{"@type":"Product","name":"Fixture model","offers":{"@type":"Offer","price":"15"}}</script>',
+    '',
+    ['product'],
+  );
+  expect(result).toMatchObject({
+    success: true,
+    data: {
+      product: {
+        title: 'Fixture model',
+        url: 'https://example.test/fixture',
+        variants: [{ price: { amount: 15 }, availability: { inStock: null } }],
+      },
+    },
+  });
 });
