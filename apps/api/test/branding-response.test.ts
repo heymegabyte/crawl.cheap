@@ -3,12 +3,18 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import type { Vars } from '../src/lib/auth';
 import scrape from '../src/routes/scrape';
+import v1 from '../src/routes/v1';
 import { cacheKey } from '../src/lib/cache';
 import { recentScrapeJobs } from '../src/lib/local-jobs';
 
 afterEach(() => vi.restoreAllMocks());
 
-async function scrapeFixture(head: string, header: string, formats: string[]) {
+async function scrapeFixture(
+  head: string,
+  header: string,
+  formats: string[],
+  version: 'v1' | 'v2' = 'v2',
+) {
   const url = 'https://example.test/fixture';
   const fetchPage = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     expect(String(input)).toBe(url);
@@ -25,8 +31,9 @@ async function scrapeFixture(head: string, header: string, formats: string[]) {
     await next();
   });
   app.route('/v2', scrape);
+  app.route('/v1', v1);
   const result = await app.request(
-    '/v2/scrape',
+    `/${version}/scrape`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -145,5 +152,24 @@ it('keeps old product cache entries out of fresh and lockdown responses', async 
     expect(stored.size).toBe(2);
   } finally {
     recentScrapeJobs.delete('legacy-product-cache-fixture');
+  }
+});
+
+it('preserves the legacy v1 product extension for pages with or without product metadata', async () => {
+  const metadata =
+    '<meta property="og:title" content="Legacy product"><meta property="og:description" content="Legacy description"><meta property="og:image" content="https://example.test/legacy.png">';
+  for (const structured of [
+    '',
+    '<script type="application/ld+json">{"@type":"Product","name":"Structured product"}</script>',
+  ]) {
+    const response = await scrapeFixture(metadata + structured, '', ['product'], 'v1');
+    expect(response.data.product).toEqual({
+      name: 'Legacy product',
+      description: 'Legacy description',
+      url: 'https://example.test/fixture',
+      image: 'https://example.test/legacy.png',
+      currency: 'USD',
+    });
+    vi.restoreAllMocks();
   }
 });

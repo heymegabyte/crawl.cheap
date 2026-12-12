@@ -113,7 +113,7 @@ route.post('/scrape', async (c) => {
       }
     }
 
-    const { document, strategy } = await scrape(parsed.data, engineEnv(c.env));
+    const { document, strategy } = await scrape(parsed.data, engineEnv(c.env), 'variants');
     c.header('x-crawlcheap-strategy', strategy);
     if (key && maxAge > 0) document.metadata = { ...document.metadata, cacheState: 'miss' };
 

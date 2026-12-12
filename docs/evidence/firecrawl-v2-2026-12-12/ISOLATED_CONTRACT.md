@@ -37,3 +37,9 @@ returns the existing cache-miss error until one exists. The route fixture
 seeds both legacy R2 and recent-memory records and verifies that lockdown
 performs no fetch. It then warms R2 and verifies both cache-hit paths. Other
 formats retain their existing key prefix.
+
+Structured variants are enabled by the v2 direct scrape route. The shared
+engine defaults to the existing product shape for callers that have not
+opted in. The v1 direct scrape fixture verifies that page metadata, image
+and currency survive with or without a structured Product node. Changes
+to asynchronous document contracts require their own compatibility review.
