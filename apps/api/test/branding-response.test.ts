@@ -3,6 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { Env } from '../src/env';
 import type { Vars } from '../src/lib/auth';
 import scrape from '../src/routes/scrape';
+import { cacheKey } from '../src/lib/cache';
+import { recentScrapeJobs } from '../src/lib/local-jobs';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -75,4 +77,73 @@ it('extracts product information before HTML sanitization removes metadata', asy
       },
     },
   });
+});
+
+it('keeps old product cache entries out of fresh and lockdown responses', async () => {
+  const url = 'https://example.test/product';
+  const formats = ['product'];
+  const oldKey = await cacheKey(url, { formats });
+  const stored = new Map([
+    [
+      oldKey,
+      JSON.stringify({ document: { url, product: { name: 'Old product' } }, cachedAt: Date.now() }),
+    ],
+  ]);
+  const artifacts = {
+    get: async (key: string) => {
+      const value = stored.get(key);
+      return value === undefined ? null : { text: async () => value };
+    },
+    put: async (key: string, value: string) => stored.set(key, value),
+  } as unknown as Env['ARTIFACTS'];
+  const fetchPage = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(
+      new Response(
+        '<html><head><script type="application/ld+json">{"@type":"Product","name":"Current product"}</script></head><body><p>Current product</p></body></html>',
+        { headers: { 'content-type': 'text/html' } },
+      ),
+    );
+  const app = new Hono<{ Bindings: Env; Variables: Vars }>();
+  app.use('*', async (c, next) => {
+    c.set('principal', { authed: true, mode: 'authenticated', teamId: 'fixture-team' });
+    await next();
+  });
+  app.route('/v2', scrape);
+  const request = (lockdown: boolean) =>
+    app.request(
+      '/v2/scrape',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ url, formats, lockdown, maxAge: 120000 }),
+      },
+      { ARTIFACTS: artifacts },
+    );
+
+  recentScrapeJobs.set('legacy-product-cache-fixture', { url, product: { name: 'Old product' } });
+  try {
+    expect((await request(true)).status).toBe(404);
+    expect(fetchPage).not.toHaveBeenCalled();
+
+    const fresh = await request(false);
+    expect(fresh.status).toBe(200);
+    expect(await fresh.json()).toMatchObject({ data: { product: { title: 'Current product' } } });
+
+    for (const lockdown of [false, true]) {
+      const cached = await request(lockdown);
+      expect(cached.status).toBe(200);
+      expect(cached.headers.get('x-crawlcheap-strategy')).toBe(
+        lockdown ? 'cache-lockdown' : 'cache',
+      );
+      expect(await cached.json()).toMatchObject({
+        data: { product: { title: 'Current product' } },
+      });
+    }
+    expect(fetchPage).toHaveBeenCalledOnce();
+    expect(stored.has(oldKey)).toBe(true);
+    expect(stored.size).toBe(2);
+  } finally {
+    recentScrapeJobs.delete('legacy-product-cache-fixture');
+  }
 });

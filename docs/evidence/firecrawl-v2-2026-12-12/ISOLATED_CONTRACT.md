@@ -29,3 +29,11 @@ CONTRACT_V2_SHA256=c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282c
 Coverage identifies whether a route answered. Conformance is proven only
 for the listed fixture journeys. Acceptance of upstream compatibility
 claims and the production pin still requires independent review.
+
+The draft uses a new R2 key prefix for v2 product requests. A legacy product
+record cannot satisfy a new product request. A normal request can populate
+the new cache. Lockdown requires an entry for the current response shape and
+returns the existing cache-miss error until one exists. The route fixture
+seeds both legacy R2 and recent-memory records and verifies that lockdown
+performs no fetch. It then warms R2 and verifies both cache-hit paths. Other
+formats retain their existing key prefix.

@@ -45,6 +45,7 @@ route.post('/scrape', async (c) => {
   const ct = fmts.find(
     (f) => f === 'changeTracking' || (typeof f === 'object' && f.type === 'changeTracking'),
   );
+  const hasProductFormat = fmts.includes('product');
   const hasActions = Array.isArray(parsed.data.actions) && parsed.data.actions.length > 0;
   // changeTracking must run fresh (it diffs against history); actions have side effects.
   const cacheable = Boolean(c.env.ARTIFACTS) && !ct && !hasActions;
@@ -53,7 +54,11 @@ route.post('/scrape', async (c) => {
   const zeroRetention = parsed.data.zeroDataRetention === true;
   const key =
     cacheable || isLockdown
-      ? await cacheKey(parsed.data.url, parsed.data as Record<string, unknown>)
+      ? await cacheKey(
+          parsed.data.url,
+          parsed.data as Record<string, unknown>,
+          hasProductFormat ? 'product-variants-v1' : undefined,
+        )
       : null;
 
   try {
@@ -64,9 +69,12 @@ route.post('/scrape', async (c) => {
       const r2Cached = key
         ? await readCache(c.env, key, maxAge > 0 ? maxAge : 7 * 86400_000)
         : null;
-      const memCached = [...recentScrapeJobs.values()].find(
-        (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
-      );
+      // The URL-only recent-job index cannot establish the product response revision.
+      const memCached = hasProductFormat
+        ? null
+        : [...recentScrapeJobs.values()].find(
+            (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
+          );
       const hit = r2Cached ?? memCached ?? null;
       if (!hit) {
         return fail(
