@@ -204,7 +204,19 @@ route.get('/scrape/:jobId', async (c) => {
   const durable = await getScrapeJob(c.env.DB, jobId);
   const doc = durable?.document ?? recentScrapeJobs.get(jobId);
   if (!doc) return fail(c, 404, 'Scrape job not found.', 'BAD_REQUEST');
-  return c.json({ success: true as const, data: doc });
+  const { product, ...data } = doc;
+  // Historical jobs can contain the old metadata-only product extension.
+  // A v2 readback can omit that optional field without rewriting the saved document.
+  const compatibleProduct =
+    product === null ||
+    (typeof product === 'object' &&
+      'title' in product &&
+      typeof product.title === 'string' &&
+      'url' in product &&
+      typeof product.url === 'string' &&
+      'variants' in product &&
+      Array.isArray(product.variants));
+  return c.json({ success: true as const, data: compatibleProduct ? doc : data });
 });
 
 // POST /v2/scrape/:jobId/interact — interact with the browser session associated with a scrape job

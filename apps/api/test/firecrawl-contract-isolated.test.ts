@@ -78,14 +78,14 @@ it.skipIf(!candidate).each([
       await import('../../../e2e/contract/run.mjs');
       const report = JSON.parse(readFileSync(reportPath, 'utf8'));
       if (!retained) expect(report.identities.v2.sha256).toBe(sha256);
-      const formatProbe = report.conformance.find(
-        ({ label }) => label === 'scrape-product-branding',
-      );
-      expect(formatProbe).toMatchObject({ status: 200, conforms: !retained });
-      if (retained)
-        expect(formatProbe.diffs).toEqual([
-          expect.stringContaining('inStock: null but not nullable'),
-        ]);
+      for (const probeLabel of ['scrape-product-branding', 'scrape-product-branding-readback']) {
+        const formatProbe = report.conformance.find(({ label }) => label === probeLabel);
+        expect(formatProbe).toMatchObject({ status: 200, conforms: !retained });
+        if (retained)
+          expect(formatProbe.diffs).toEqual([
+            expect.stringContaining('inStock: null but not nullable'),
+          ]);
+      }
       expect(report.conformance.filter(({ label }) => ['scrape', 'map'].includes(label))).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ label: 'scrape', status: 200, conforms: true }),

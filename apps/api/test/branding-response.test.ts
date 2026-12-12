@@ -173,3 +173,30 @@ it('preserves the legacy v1 product extension for pages with or without product 
     vi.restoreAllMocks();
   }
 });
+
+it('omits the outdated product extension on v2 job readback without rewriting the job', async () => {
+  const jobId = crypto.randomUUID();
+  const stored = {
+    url: 'https://example.test/old',
+    markdown: 'Saved text',
+    product: { name: 'Old product', currency: 'USD' },
+  };
+  const app = new Hono<{ Bindings: Env; Variables: Vars }>();
+  app.use('*', async (c, next) => {
+    c.set('principal', { authed: true, mode: 'authenticated', teamId: 'fixture-team' });
+    await next();
+  });
+  app.route('/v2', scrape);
+  recentScrapeJobs.set(jobId, stored);
+  try {
+    const response = await app.request(`/v2/scrape/${jobId}`, {}, {});
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      success: true,
+      data: { url: stored.url, markdown: stored.markdown },
+    });
+    expect(recentScrapeJobs.get(jobId)).toEqual(stored);
+  } finally {
+    recentScrapeJobs.delete(jobId);
+  }
+});

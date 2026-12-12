@@ -214,7 +214,14 @@ function schema200(pathKey, method) {
   const op = SPECS.v2.paths[pathKey]?.[method];
   return op?.responses?.['200']?.content?.['application/json']?.schema ?? null;
 }
-async function conform(label, pathKey, method, reqBody, verifyFixture = () => []) {
+async function conform(
+  label,
+  pathKey,
+  method,
+  reqBody,
+  verifyFixture = () => [],
+  requestPath = pathKey.replace(/\{[^}]+\}/g, 'x'),
+) {
   const sch = schema200(pathKey, method);
   if (!sch) {
     report.conformance.push({
@@ -231,7 +238,7 @@ async function conform(label, pathKey, method, reqBody, verifyFixture = () => []
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', ...UA },
   };
   if (reqBody) init.body = JSON.stringify(reqBody);
-  const r = await fetch(`${API}/v2${pathKey.replace(/\{[^}]+\}/g, 'x')}`, init);
+  const r = await fetch(`${API}/v2${requestPath}`, init);
   const body = await r.json().catch(() => null);
   const errs =
     r.status === 200
@@ -251,27 +258,37 @@ async function conform(label, pathKey, method, reqBody, verifyFixture = () => []
     errs.length === 0,
     errs.slice(0, 4).join(' | '),
   );
+  return body;
 }
 
 console.log('\nCONFORMANCE (live response vs pinned upstream 200 schema):');
 await conform('scrape', '/scrape', 'post', { url: 'https://example.com', formats: ['markdown'] });
 // The loopback harness controls the site fixture so optional fields must actually be present.
 if (loopback && process.env.CONTRACT_FORMAT_FIXTURE === '1') {
-  await conform(
+  function verifyProductBranding({ data }) {
+    const failures = [];
+    if (data?.product?.variants?.[0]?.title !== 'Contract product') {
+      failures.push('product fixture variant is missing');
+    }
+    if (data?.branding?.images?.logo !== 'https://example.com/logo.svg') {
+      failures.push('branding fixture logo is missing');
+    }
+    return failures;
+  }
+  const result = await conform(
     'scrape-product-branding',
     '/scrape',
     'post',
     { url: 'https://example.com/contract-product', formats: ['product', 'branding'] },
-    ({ data }) => {
-      const failures = [];
-      if (data?.product?.variants?.[0]?.title !== 'Contract product') {
-        failures.push('product fixture variant is missing');
-      }
-      if (data?.branding?.images?.logo !== 'https://example.com/logo.svg') {
-        failures.push('branding fixture logo is missing');
-      }
-      return failures;
-    },
+    verifyProductBranding,
+  );
+  await conform(
+    'scrape-product-branding-readback',
+    '/scrape/{jobId}',
+    'get',
+    null,
+    verifyProductBranding,
+    `/scrape/${encodeURIComponent(result?.scrape_id ?? 'missing')}`,
   );
 }
 await conform('map', '/map', 'post', { url: 'https://example.com' });

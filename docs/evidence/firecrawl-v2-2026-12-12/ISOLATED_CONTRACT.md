@@ -43,3 +43,11 @@ engine defaults to the existing product shape for callers that have not
 opted in. The v1 direct scrape fixture verifies that page metadata, image
 and currency survive with or without a structured Product node. Changes
 to asynchronous document contracts require their own compatibility review.
+
+The exact v2 candidate explicitly includes structured product data in the
+saved-scrape response. The batch scrape and crawl status item schemas have
+no product or branding fields, so their existing extensions retain their
+previous behavior. The loopback probe now validates the saved response after
+the product scrape. For historical v2 jobs whose saved product object lacks
+the required title, URL or variants, readback omits the optional product
+extension and leaves the saved document intact.
