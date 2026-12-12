@@ -60,7 +60,8 @@ function filterResultDomains<T extends { url: string }>(
     }
     return (
       Boolean(hostname) &&
-      (!includeDomains.length || includeDomains.some((domain) => matchingDomain(hostname, domain))) &&
+      (!includeDomains.length ||
+        includeDomains.some((domain) => matchingDomain(hostname, domain))) &&
       !excludeDomains.some((domain) => matchingDomain(hostname, domain))
     );
   });
@@ -147,7 +148,8 @@ route.post('/search', async (c) => {
     const requestedInclude = parsed.data.includeDomains;
     const requestedExclude = parsed.data.excludeDomains;
     if (web) data.web = await enrich(filterResultDomains(web, requestedInclude, requestedExclude));
-    if (news) data.news = await enrich(filterResultDomains(news, requestedInclude, requestedExclude));
+    if (news)
+      data.news = await enrich(filterResultDomains(news, requestedInclude, requestedExclude));
     if (images) data.images = filterResultDomains(images, requestedInclude, requestedExclude);
 
     const total = (data.web?.length ?? 0) + (data.news?.length ?? 0) + (data.images?.length ?? 0);
