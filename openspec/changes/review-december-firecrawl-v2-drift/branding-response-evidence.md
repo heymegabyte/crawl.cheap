@@ -15,6 +15,5 @@ with a local HTML response and verifies the returned shape without outbound
 requests.
 
 The renderer does not populate font roles or numeric line heights. Inline
-SVG discovery remains unverified. Product result conformance is a separate
-remaining item. Current product output lacks the candidate's required title
-and variants shape.
+SVG discovery remains unverified. The combined loopback probe verifies the
+December product and branding response at creation and saved retrieval.
