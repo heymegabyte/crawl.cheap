@@ -214,7 +214,7 @@ function schema200(pathKey, method) {
   const op = SPECS.v2.paths[pathKey]?.[method];
   return op?.responses?.['200']?.content?.['application/json']?.schema ?? null;
 }
-async function conform(label, pathKey, method, reqBody) {
+async function conform(label, pathKey, method, reqBody, verifyFixture = () => []) {
   const sch = schema200(pathKey, method);
   if (!sch) {
     report.conformance.push({
@@ -236,7 +236,7 @@ async function conform(label, pathKey, method, reqBody) {
   const errs =
     r.status === 200
       ? body
-        ? V.validate(body, sch)
+        ? [...V.validate(body, sch), ...verifyFixture(body)]
         : ['no JSON body']
       : [`Expected HTTP 200, received ${r.status}`];
   report.conformance.push({
@@ -255,6 +255,25 @@ async function conform(label, pathKey, method, reqBody) {
 
 console.log('\nCONFORMANCE (live response vs pinned upstream 200 schema):');
 await conform('scrape', '/scrape', 'post', { url: 'https://example.com', formats: ['markdown'] });
+// The loopback harness controls the site fixture so optional fields must actually be present.
+if (loopback && process.env.CONTRACT_FORMAT_FIXTURE === '1') {
+  await conform(
+    'scrape-product-branding',
+    '/scrape',
+    'post',
+    { url: 'https://example.com/contract-product', formats: ['product', 'branding'] },
+    ({ data }) => {
+      const failures = [];
+      if (data?.product?.variants?.[0]?.title !== 'Contract product') {
+        failures.push('product fixture variant is missing');
+      }
+      if (data?.branding?.images?.logo !== 'https://example.com/logo.svg') {
+        failures.push('branding fixture logo is missing');
+      }
+      return failures;
+    },
+  );
+}
 await conform('map', '/map', 'post', { url: 'https://example.com' });
 await conform('search', '/search', 'post', { query: 'cloudflare workers', limit: 3 });
 await conform('credit-usage', '/team/credit-usage', 'get', null);

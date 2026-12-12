@@ -7,22 +7,34 @@ import { app } from '../src/index';
 const candidate = process.env.CONTRACT_V2_CANDIDATE;
 const sha256 = process.env.CONTRACT_V2_SHA256;
 
-it.skipIf(!candidate).each([false, true])(
-  'runs the candidate contract through the isolated API entrypoint (fault injection: %s)',
-  async (injectFailure) => {
+it.skipIf(!candidate).each([
+  { retained: false, injectFailure: false },
+  { retained: false, injectFailure: true },
+  { retained: true, injectFailure: false },
+])(
+  'runs the isolated API entrypoint against the contract (retained: $retained, fault: $injectFailure)',
+  async ({ retained, injectFailure }) => {
     vi.resetModules();
     const scratch = mkdtempSync(join(tmpdir(), 'crawl-contract-'));
     const reportPath =
-      (!injectFailure && process.env.CONTRACT_REPORT_PATH) || join(scratch, 'report.json');
+      (!retained && !injectFailure && process.env.CONTRACT_REPORT_PATH) ||
+      join(scratch, 'report.json');
     const oldExitCode = process.exitCode;
     const origin = 'http://127.0.0.1:8787';
     const fixture =
       '<html><head><title>Fixture</title></head><body><main><h1>Fixture</h1><a href="/guide">Guide</a><p>' +
       'Local contract fixture content. '.repeat(30) +
       '</p></main></body></html>';
+    const productFixture = fixture
+      .replace(
+        '</head>',
+        '<script type="application/ld+json">{"@type":"Product","name":"Contract product"}</script></head>',
+      )
+      .replace('<main>', '<header><img src="/logo.svg" alt="Fixture logo"></header><main>');
     const unexpected: string[] = [];
     vi.stubEnv('API', origin);
-    vi.stubEnv('CONTRACT_V2_CANDIDATE', candidate);
+    vi.stubEnv('CONTRACT_V2_CANDIDATE', retained ? undefined : candidate);
+    vi.stubEnv('CONTRACT_FORMAT_FIXTURE', '1');
     vi.stubEnv('CONTRACT_V2_SHA256', sha256);
     vi.stubEnv('CONTRACT_REPORT_PATH', reportPath);
     vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -46,7 +58,9 @@ it.skipIf(!candidate).each([false, true])(
         if (url.pathname.endsWith('.xml') || url.pathname.endsWith('robots.txt')) {
           return new Response('', { status: 404 });
         }
-        return new Response(fixture, { headers: { 'content-type': 'text/html' } });
+        return new Response(url.pathname === '/contract-product' ? productFixture : fixture, {
+          headers: { 'content-type': 'text/html' },
+        });
       }
       if (url.hostname === 'en.wikipedia.org' && url.pathname === '/w/api.php') {
         return Response.json([
@@ -63,7 +77,15 @@ it.skipIf(!candidate).each([false, true])(
     try {
       await import('../../../e2e/contract/run.mjs');
       const report = JSON.parse(readFileSync(reportPath, 'utf8'));
-      expect(report.identities.v2.sha256).toBe(sha256);
+      if (!retained) expect(report.identities.v2.sha256).toBe(sha256);
+      const formatProbe = report.conformance.find(
+        ({ label }) => label === 'scrape-product-branding',
+      );
+      expect(formatProbe).toMatchObject({ status: 200, conforms: !retained });
+      if (retained)
+        expect(formatProbe.diffs).toEqual([
+          expect.stringContaining('inStock: null but not nullable'),
+        ]);
       expect(report.conformance.filter(({ label }) => ['scrape', 'map'].includes(label))).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ label: 'scrape', status: 200, conforms: true }),
@@ -77,7 +99,7 @@ it.skipIf(!candidate).each([false, true])(
       expect(report.focused).toEqual([expect.objectContaining({ status: 200, ok: true })]);
       expect(unexpected).toEqual([]);
       expect(report.statusGate.breaks).toEqual([]);
-      expect(process.exitCode).toBe(injectFailure ? 1 : 0);
+      expect(process.exitCode).toBe(injectFailure || retained ? 1 : 0);
     } finally {
       process.exitCode = oldExitCode;
       vi.unstubAllGlobals();

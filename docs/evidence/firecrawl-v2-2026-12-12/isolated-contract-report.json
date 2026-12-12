@@ -446,6 +446,13 @@
       "diffs": []
     },
     {
+      "label": "scrape-product-branding",
+      "op": "POST /scrape",
+      "status": 200,
+      "conforms": true,
+      "diffs": []
+    },
+    {
       "label": "map",
       "op": "POST /map",
       "status": 200,

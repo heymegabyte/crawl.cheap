@@ -9,7 +9,12 @@ intercepts all network activity.
 The runner reports 56 of 57 v2 routes and 23 of 23 v1 routes. The new upstream
 proteins route is the unimplemented v2 operation. Scrape, map, search and
 credit-usage returned HTTP 200 with conforming response bodies. The attributes
-fixture passed. The coverage status gate found no 5xx or unidentified transport
+fixture passed. The format probe also required observable product and branding
+fields in a response conforming to the exact candidate. The same request
+fails against the retained v2 schema because it rejects null variant stock.
+This distinguishes an expected incompatibility from a candidate acceptance
+failure. The two contract revisions need a coordinated release decision.
+The coverage status gate found no 5xx or unidentified transport
 failures. A separate injected HTTP 503 with a valid-looking map payload correctly
 failed the response conformance gate.
 
@@ -18,7 +23,7 @@ Run the fixture from `apps/api` with the exact unmodified candidate file:
 ```sh
 CONTRACT_V2_CANDIDATE=/absolute/path/to/v2-candidate.json \
 CONTRACT_V2_SHA256=c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d \
-./node_modules/.bin/vitest run test/firecrawl-contract-isolated.test.ts
+../../node_modules/.bin/vitest run test/firecrawl-contract-isolated.test.ts
 ```
 
 Coverage identifies whether a route answered. Conformance is proven only
