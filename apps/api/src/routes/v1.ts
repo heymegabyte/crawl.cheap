@@ -225,7 +225,7 @@ const v1ActiveCrawlsHandler = async (c: Context<{ Bindings: Env; Variables: Vars
   const denied = demoAllowed(c);
   if (denied) return denied;
   const p = c.get('principal');
-  const teamId = p.teamId ?? p.keyId;
+  const teamId = p.teamId ?? p.keyId ?? 'demo-team';
   const crawls: Array<{
     id: string;
     teamId: string;
@@ -236,7 +236,7 @@ const v1ActiveCrawlsHandler = async (c: Context<{ Bindings: Env; Variables: Vars
 
   for (const [id, entry] of activeCrawlsRegistry.entries()) {
     if (entry.status !== 'scraping') continue;
-    if (teamId && entry.teamId !== teamId && entry.teamId !== 'demo-team') continue;
+    if (entry.teamId !== teamId) continue;
     try {
       const s = await getCrawlRunner(c.env, id).status(0, 1);
       if (s && s.status !== 'scraping') {
@@ -270,6 +270,10 @@ route.get('/crawl/:id', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Crawl job not found.');
   if (c.req.header('upgrade')?.toLowerCase() === 'websocket' || c.req.query('watch') === 'true') {
     return runner.watchSocket(c.req.raw);
   }
@@ -315,6 +319,10 @@ route.delete('/crawl/:id', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Crawl job not found.');
   const ok = await runner.cancel();
   if (!ok) return fail(c, 404, 'Crawl job not found.');
   await markActiveCrawlFinished(c.env.DB, id, 'cancelled');
@@ -330,6 +338,10 @@ route.get('/crawl/:id/errors', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Crawl job not found.');
   const errs = await runner.getErrors();
   if (!errs) return fail(c, 404, 'Crawl job not found.');
   return c.json(errs);
@@ -379,6 +391,10 @@ route.get('/batch/scrape/:id', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Batch scrape job not found.');
   if (c.req.header('upgrade')?.toLowerCase() === 'websocket' || c.req.query('watch') === 'true') {
     return runner.watchSocket(c.req.raw);
   }
@@ -415,6 +431,10 @@ route.delete('/batch/scrape/:id', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Batch scrape job not found.');
   const ok = await runner.cancel();
   if (!ok) return fail(c, 404, 'Batch scrape job not found.');
   await markActiveCrawlFinished(c.env.DB, id, 'cancelled');
@@ -429,6 +449,10 @@ route.get('/batch/scrape/:id/errors', async (c) => {
   if (invalid) return invalid;
 
   const runner = getCrawlRunner(c.env, id);
+
+  const principal = c.get('principal');
+  const teamId = principal.teamId ?? principal.keyId ?? 'demo-team';
+  if ((await runner.getOwner()) !== teamId) return fail(c, 404, 'Batch scrape job not found.');
   const errs = await runner.getErrors();
   if (!errs) return fail(c, 404, 'Batch scrape job not found.');
   return c.json(errs);

@@ -1,0 +1,4 @@
+- [x] Add supported domain filters, categories, and enrichment options to search discovery.
+- [x] Enforce requested domain boundaries before enriching results and include the structured REST result in MCP.
+- [x] Verify the allowlist/exclusion boundary in the API-to-MCP regression suite.
+- [ ] Obtain rollout authorization and verify the implementation through Primary against the hosted Firecrawl baseline.

@@ -1166,10 +1166,16 @@ export async function tokenUsageHistory(
 // ─────────────────────────────────────────────────────────────────────────────
 // 9. Document Parse R2 + D1 Uploads (`/v2/parse/upload-url` & `PUT /v2/parse/upload/:id`)
 // ─────────────────────────────────────────────────────────────────────────────
-const memParseUploads = new Map<
-  string,
-  { id: string; filename: string; contentType: string; bytes?: ArrayBuffer; expiresAt: string }
->();
+type ParseUploadSlot = {
+  id: string;
+  teamId: string;
+  filename: string;
+  contentType: string;
+  bytes?: ArrayBuffer;
+  expiresAt: string;
+};
+
+const memParseUploads = new Map<string, ParseUploadSlot>();
 
 export async function createParseUploadSlot(
   db: D1Database | undefined,
@@ -1178,6 +1184,7 @@ export async function createParseUploadSlot(
   const expiresAt = new Date(Date.now() + 3600_000).toISOString();
   memParseUploads.set(opts.id, {
     id: opts.id,
+    teamId: opts.teamId ?? 'default',
     filename: opts.filename,
     contentType: opts.contentType,
     expiresAt,
@@ -1209,6 +1216,32 @@ export async function createParseUploadSlot(
   return { id: opts.id, expiresAt };
 }
 
+async function getActiveParseUploadSlot(
+  db: D1Database | undefined,
+  id: string,
+): Promise<ParseUploadSlot | null> {
+  const now = new Date().toISOString();
+  const mem = memParseUploads.get(id);
+  if (mem) {
+    if (mem.expiresAt > now) return mem;
+    memParseUploads.delete(id);
+    return null;
+  }
+  if (!db) return null;
+  try {
+    await ensureDurableStateSchema(db);
+    return await db
+      .prepare(
+        `SELECT id, team_id AS teamId, filename, content_type AS contentType, expires_at AS expiresAt
+         FROM parse_uploads WHERE id = ?1 AND expires_at > ?2`,
+      )
+      .bind(id, now)
+      .first<ParseUploadSlot>();
+  } catch {
+    return null;
+  }
+}
+
 function arrayBufferToBase64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf);
   let bin = '';
@@ -1232,15 +1265,10 @@ export async function storeParseUploadBytes(
   id: string,
   bytes: ArrayBuffer,
   contentType = 'application/octet-stream',
-): Promise<void> {
-  const existing = memParseUploads.get(id);
-  memParseUploads.set(id, {
-    id,
-    filename: existing?.filename ?? 'upload.bin',
-    contentType: contentType || existing?.contentType || 'application/octet-stream',
-    bytes,
-    expiresAt: existing?.expiresAt ?? new Date(Date.now() + 3600_000).toISOString(),
-  });
+): Promise<boolean> {
+  const slot = await getActiveParseUploadSlot(db, id);
+  if (!slot) return false;
+  memParseUploads.set(id, { ...slot, contentType, bytes });
   const r2Key = `uploads/${id}`;
   if (r2) {
     try {
@@ -1263,16 +1291,19 @@ export async function storeParseUploadBytes(
       /* non-fatal */
     }
   }
+  return true;
 }
 
 export async function getParseUploadBytes(
   db: D1Database | undefined,
   r2: R2Bucket | undefined,
   id: string,
+  teamId: string,
 ): Promise<{ bytes: ArrayBuffer; contentType: string; filename: string } | null> {
-  const mem = memParseUploads.get(id);
-  if (mem?.bytes) {
-    return { bytes: mem.bytes, contentType: mem.contentType, filename: mem.filename };
+  const slot = await getActiveParseUploadSlot(db, id);
+  if (!slot || slot.teamId !== teamId) return null;
+  if (slot.bytes) {
+    return { bytes: slot.bytes, contentType: slot.contentType, filename: slot.filename };
   }
   if (r2) {
     try {
@@ -1281,8 +1312,8 @@ export async function getParseUploadBytes(
         return {
           bytes: await obj.arrayBuffer(),
           contentType:
-            obj.httpMetadata?.contentType ?? mem?.contentType ?? 'application/octet-stream',
-          filename: mem?.filename ?? id,
+            obj.httpMetadata?.contentType ?? slot.contentType,
+          filename: slot.filename,
         };
       }
     } catch {

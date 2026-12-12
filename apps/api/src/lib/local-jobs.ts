@@ -188,6 +188,7 @@ export function getCrawlRunner(env: Env, id: string) {
         jobId?: string,
         teamOpts?: { teamId?: string; teamMaxConcurrency?: number },
       ) => stub.startBatch(body, jobId, teamOpts),
+      getOwner: () => stub.getOwner(),
       status: (skip = 0, pageSize = 10) =>
         stub.status(skip, pageSize) as Promise<CrawlStatusResult | null>,
       cancel: () => stub.cancel(),
@@ -555,6 +556,10 @@ export function getCrawlRunner(env: Env, id: string) {
         })();
       }
       return { invalidURLs };
+    },
+
+    async getOwner(): Promise<string | null> {
+      return localCrawls.get(id)?.meta.teamId ?? null;
     },
 
     async status(offset = 0, pageSize = 10): Promise<CrawlStatusResult | null> {

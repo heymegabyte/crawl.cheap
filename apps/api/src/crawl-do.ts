@@ -852,6 +852,11 @@ export class CrawlCoordinator extends DurableObject<Env> {
     }
   }
 
+  async getOwner(): Promise<string | null> {
+    const meta = await this.ctx.storage.get<CrawlMeta>('meta');
+    return meta?.teamId ?? null;
+  }
+
   async status(offset = 0, pageSize = 10): Promise<CrawlStatusResult | null> {
     const meta = (await this.ctx.storage.get<CrawlMeta>('meta')) ?? null;
     if (!meta) return null;

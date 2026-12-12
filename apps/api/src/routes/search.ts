@@ -40,6 +40,32 @@ function gate(c: Context<{ Bindings: Env; Variables: Vars }>): Response | null {
   return null;
 }
 
+function matchingDomain(hostname: string, domain: string): boolean {
+  const candidate = domain.trim().toLowerCase().replace(/\.$/, '');
+  return Boolean(candidate) && (hostname === candidate || hostname.endsWith(`.${candidate}`));
+}
+
+function filterResultDomains<T extends { url: string }>(
+  results: T[],
+  includeDomains: string[] = [],
+  excludeDomains: string[] = [],
+): T[] {
+  if (!includeDomains.length && !excludeDomains.length) return results;
+  return results.filter(({ url }) => {
+    let hostname: string;
+    try {
+      hostname = new URL(url).hostname.replace(/\.$/, '');
+    } catch {
+      return false;
+    }
+    return (
+      Boolean(hostname) &&
+      (!includeDomains.length || includeDomains.some((domain) => matchingDomain(hostname, domain))) &&
+      !excludeDomains.some((domain) => matchingDomain(hostname, domain))
+    );
+  });
+}
+
 route.post('/search', async (c) => {
   const denied = gate(c);
   if (denied) return denied;
@@ -118,9 +144,11 @@ route.post('/search', async (c) => {
     };
 
     const data: { web?: object[]; news?: object[]; images?: object[] } = {};
-    if (web) data.web = await enrich(web);
-    if (news) data.news = await enrich(news);
-    if (images) data.images = images;
+    const requestedInclude = parsed.data.includeDomains;
+    const requestedExclude = parsed.data.excludeDomains;
+    if (web) data.web = await enrich(filterResultDomains(web, requestedInclude, requestedExclude));
+    if (news) data.news = await enrich(filterResultDomains(news, requestedInclude, requestedExclude));
+    if (images) data.images = filterResultDomains(images, requestedInclude, requestedExclude);
 
     const total = (data.web?.length ?? 0) + (data.news?.length ?? 0) + (data.images?.length ?? 0);
     c.header('x-crawlcheap-search-provider', provider);

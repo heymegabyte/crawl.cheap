@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { parseDocument, safeFetch, SsrfError } from '@crawlcheap/engine';
 import { engineEnv, type Env } from '../env';
@@ -14,6 +15,7 @@ import {
 
 const route = new Hono<{ Bindings: Env; Variables: Vars }>();
 const MAX_BYTES = 50 * 1024 * 1024;
+const MAX_MULTIPART_OVERHEAD = 64 * 1024;
 
 function gate(c: Context<{ Bindings: Env; Variables: Vars }>): Response | null {
   const p = c.get('principal');
@@ -144,7 +146,10 @@ route.post('/parse/upload-url', async (c) => {
 });
 
 // PUT /v2/parse/upload/:id — store raw document bytes in R2 (`ARTIFACTS`) and D1 (`parse_uploads`)
-route.put('/parse/upload/:id', async (c) => {
+route.put('/parse/upload/:id', bodyLimit({
+  maxSize: MAX_BYTES,
+  onError: (c) => fail(c, 413, 'File exceeds the 50 MB limit.', 'BAD_REQUEST'),
+}), async (c) => {
   const id = c.req.param('id');
   const invalid = assertUuidOrFail(c, id);
   if (invalid) return invalid;
@@ -153,13 +158,41 @@ route.put('/parse/upload/:id', async (c) => {
   if (bytes.byteLength > MAX_BYTES) {
     return fail(c, 400, 'File exceeds the 50 MB limit.', 'BAD_REQUEST');
   }
-  await storeParseUploadBytes(c.env.DB, c.env.ARTIFACTS, id, bytes, contentType);
+  const stored = await storeParseUploadBytes(c.env.DB, c.env.ARTIFACTS, id, bytes, contentType);
+  if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
   return c.json({
     success: true as const,
     id,
     sizeBytes: bytes.byteLength,
     status: 'uploaded',
   });
+});
+
+// Hosted MCP clients send a multipart file to the same expiring upload capability.
+route.post('/parse/upload/:id', bodyLimit({
+  maxSize: MAX_BYTES + MAX_MULTIPART_OVERHEAD,
+  onError: (c) => fail(c, 413, 'Multipart body exceeds the upload limit.', 'BAD_REQUEST'),
+}), async (c) => {
+  const id = c.req.param('id');
+  const invalid = assertUuidOrFail(c, id);
+  if (invalid) return invalid;
+  if (!c.req.header('content-type')?.startsWith('multipart/form-data;')) {
+    return fail(c, 400, 'Expected a multipart file upload.', 'BAD_REQUEST');
+  }
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get('file') as File | string | null | undefined;
+  if (!file || typeof file === 'string' || file.size === 0 || file.size > MAX_BYTES) {
+    return fail(c, 400, 'Provide a file no larger than 50 MB.', 'BAD_REQUEST');
+  }
+  const stored = await storeParseUploadBytes(
+    c.env.DB,
+    c.env.ARTIFACTS,
+    id,
+    await file.arrayBuffer(),
+    file.type || 'application/octet-stream',
+  );
+  if (!stored) return fail(c, 404, 'Upload slot not found or expired.', 'BAD_REQUEST');
+  return c.body(null, 204);
 });
 
 /**
@@ -220,7 +253,13 @@ route.post('/parse', async (c) => {
         parsed.data.url?.match(/\/v2\/parse\/upload\/([0-9a-fA-F-]{8,})/)?.[1];
 
       if (uploadMatch) {
-        const uploaded = await getParseUploadBytes(c.env.DB, c.env.ARTIFACTS, uploadMatch);
+        const principal = c.get('principal');
+        const uploaded = await getParseUploadBytes(
+          c.env.DB,
+          c.env.ARTIFACTS,
+          uploadMatch,
+          principal.teamId ?? principal.keyId ?? 'default',
+        );
         if (!uploaded) {
           return fail(c, 404, `Uploaded document "${uploadMatch}" not found.`, 'BAD_REQUEST');
         }

@@ -7,7 +7,7 @@ import {
   SevenSystemTelemetryRouter,
 } from '@crawlcheap/engine';
 import type { Env } from './env';
-import { listTools, TOOLS, toolError, type McpContent, type ToolProfile } from './tools';
+import { listTools, TOOLS, toolError, type ToolProfile } from './tools';
 
 const sentryOptions = (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 });
 
@@ -152,6 +152,8 @@ async function handleOne(
       const tool = TOOLS.find((t) => t.name === name && t.profiles.includes(profile));
       if (!tool) return rpcError(req.id, -32602, `Unknown tool: ${name ?? '(none)'}`);
       const t0 = Date.now();
+      // Document paths, inline bytes, and upload capabilities are not telemetry.
+      const traceInput = name === 'firecrawl_parse' ? undefined : args;
       const lf = getLangfuseSafeClient({
         publicKey: env.LANGFUSE_PUBLIC_KEY,
         secretKey: env.LANGFUSE_SECRET_KEY,
@@ -160,13 +162,14 @@ async function handleOne(
         environment: env.SENTRY_ENVIRONMENT ?? 'production',
       });
       try {
-        const content: McpContent = await tool.handler(args, env, auth);
+        const output = await tool.handler(args, env, auth);
+        const payload = Array.isArray(output) ? { content: output } : output;
         const durationMs = Math.max(1, Date.now() - t0);
         void lf.traceSafe({
           name: `mcp.tool.${tool.name}`,
           model: 'mcp.jsonrpc',
-          input: args,
-          output: { items: content.length },
+          input: traceInput,
+          output: { items: payload.content.length },
           durationMs,
         });
         if (env.POSTHOG_API_KEY || (env.GA_MEASUREMENT_ID && env.GA_API_SECRET)) {
@@ -187,13 +190,13 @@ async function handleOne(
             properties: { tool: tool.name, profile, durationMs, isError: false },
           });
         }
-        return result(req.id, { content, isError: false });
+        return result(req.id, { ...payload, isError: false });
       } catch (err) {
         const { text } = toolError(err);
         void lf.traceSafe({
           name: `mcp.tool.${tool.name}`,
           model: 'mcp.jsonrpc',
-          input: args,
+          input: traceInput,
           output: { error: text },
           durationMs: Math.max(1, Date.now() - t0),
           level: 'ERROR',

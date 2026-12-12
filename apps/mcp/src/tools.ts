@@ -1,5 +1,6 @@
 import { scrape, mapSite, SsrfError } from '@crawlcheap/engine';
 import { engineEnv, DEFAULT_API_BASE, type Env } from './env';
+import { z } from 'zod';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const CRAWL_TEXT_CAP = 12_000;
@@ -22,6 +23,74 @@ async function apiFetch(
     : `${env.API_BASE || DEFAULT_API_BASE}${path}`;
   const req = new Request(url, { ...init, headers });
   return env.API ? env.API.fetch(req) : fetch(req);
+}
+
+const MAX_PARSE_UPLOAD_BYTES = 50 * 1024 * 1024;
+const hostedParseInput = z.object({
+  filePath: z.string().min(1).optional(),
+  uploadRef: z.string().uuid().optional(),
+  contentType: z.string().min(1).optional(),
+  declaredSizeBytes: z.number().int().positive().max(MAX_PARSE_UPLOAD_BYTES).optional(),
+}).strict();
+
+async function parseMcpDocument(
+  args: Record<string, unknown>,
+  env: Env,
+  auth?: string,
+): Promise<McpContent> {
+  if (!('filePath' in args) && !('uploadRef' in args)) {
+    return proxyRestJson(env, 'POST', '/v2/parse', args, auth);
+  }
+
+  const parsed = hostedParseInput.safeParse(args);
+  if (!parsed.success || Boolean(parsed.data.filePath) === Boolean(parsed.data.uploadRef)) {
+    throw new Error('Provide exactly one of filePath or uploadRef, with supported upload options.');
+  }
+  if (!auth) throw new Error('Authentication is required for hosted document uploads.');
+
+  const { filePath, uploadRef, contentType } = parsed.data;
+  const filename = filePath?.split(/[\\/]/).pop();
+  if (filePath && !filename) throw new Error('filePath must end with a filename.');
+  const path = filePath ? '/v2/parse/upload-url' : '/v2/parse';
+  const body = filePath
+    ? { filename, contentType }
+    : { uploadId: uploadRef, contentType };
+  const response = await apiFetch(env, path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  }, auth);
+  const result = await response.json() as {
+    success?: boolean;
+    error?: string;
+    uploadId?: string;
+    uploadUrl?: string;
+    expiresAt?: string;
+  };
+  if (!response.ok || !result.success) {
+    throw new Error(result.error ?? `Document parsing request failed (${response.status}).`);
+  }
+  if (uploadRef) return [{ type: 'text', text: JSON.stringify(result) }];
+  if (!result.uploadId || !result.uploadUrl) throw new Error('Upload instructions are unavailable.');
+
+  return [{
+    type: 'text',
+    text: JSON.stringify({
+      success: true,
+      mode: 'upload',
+      message: 'Send the document to uploadUrl as a multipart file field, then call firecrawl_parse with uploadRef.',
+      upload: {
+        method: 'POST',
+        headers: {},
+        fields: {},
+        uploadUrl: result.uploadUrl,
+        uploadRef: result.uploadId,
+        expiresAt: result.expiresAt,
+        maxSizeBytes: MAX_PARSE_UPLOAD_BYTES,
+      },
+      nextToolCall: { name: 'firecrawl_parse', arguments: { uploadRef: result.uploadId } },
+    }),
+  }];
 }
 
 const sleepMs = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -160,6 +229,10 @@ async function proxySearch(
 export class NotImplemented extends Error {}
 
 export type McpContent = Array<{ type: 'text'; text: string }>;
+type McpToolResult = McpContent | {
+  content: McpContent;
+  structuredContent: Record<string, unknown>;
+};
 export type ToolProfile = 'full' | 'search' | 'keyless';
 
 export interface McpTool {
@@ -168,7 +241,7 @@ export interface McpTool {
   profiles: ToolProfile[];
   deprecated?: boolean;
   inputSchema: Record<string, unknown>;
-  handler: (args: Record<string, unknown>, env: Env, auth?: string) => Promise<McpContent>;
+  handler: (args: Record<string, unknown>, env: Env, auth?: string) => Promise<McpToolResult>;
 }
 
 const scrapeSchema = {
@@ -178,16 +251,22 @@ const scrapeSchema = {
     formats: {
       type: 'array',
       items: {
-        type: 'string',
-        enum: [
-          'markdown',
-          'html',
-          'rawHtml',
-          'links',
-          'images',
-          'summary',
-          'branding',
-          'screenshot',
+        anyOf: [
+          {
+            type: 'string',
+            enum: [
+              'markdown', 'html', 'rawHtml', 'links', 'images', 'summary', 'branding', 'screenshot', 'json',
+            ],
+          },
+          {
+            type: 'object',
+            properties: {
+              type: { const: 'json' },
+              prompt: { type: 'string' },
+              schema: { type: 'object' },
+            },
+            required: ['type'],
+          },
         ],
       },
       description: 'Output formats (default ["markdown"]).',
@@ -200,6 +279,11 @@ const scrapeSchema = {
     excludeTags: { type: 'array', items: { type: 'string' } },
     waitFor: { type: 'number' },
     maxAge: { type: 'number' },
+    timeout: { type: 'integer', minimum: 1000, maximum: 300000 },
+    mobile: { type: 'boolean' },
+    parsers: { type: 'array', items: { enum: ['pdf', 'image'] } },
+    redactPII: { type: 'boolean' },
+    removeBase64Images: { type: 'boolean' },
   },
   required: ['url'],
 };
@@ -212,7 +296,16 @@ const scrapeSchema = {
  *       - `search`: 9 search/discovery tools
  *       - `keyless`: 3 keyless tools (`firecrawl_scrape`, `firecrawl_search`, `firecrawl_parse`)
  */
-export const TOOLS: McpTool[] = [
+const coreTools: ReadonlySet<string> = new Set([
+  'firecrawl_scrape',
+  'firecrawl_map',
+  'firecrawl_search',
+  'firecrawl_crawl',
+  'firecrawl_check_crawl_status',
+  'firecrawl_parse',
+]);
+
+const toolDefinitions: McpTool[] = [
   // 1. firecrawl_scrape
   {
     name: 'firecrawl_scrape',
@@ -227,7 +320,10 @@ export const TOOLS: McpTool[] = [
         (document.json !== undefined ? JSON.stringify(document.json, null, 2) : '') ??
         '';
       const header = `[crawl.cheap scrape · ${strategy} · ${document.metadata.statusCode}] ${document.url ?? ''}`;
-      return [{ type: 'text', text: `${header}\n\n${text || JSON.stringify(document, null, 2)}` }];
+      return {
+        content: [{ type: 'text', text: `${header}\n\n${text || JSON.stringify(document, null, 2)}` }],
+        structuredContent: document,
+      };
     },
   },
   // 2. firecrawl_map
@@ -250,12 +346,10 @@ export const TOOLS: McpTool[] = [
     },
     handler: async (args, env) => {
       const links = await mapSite(args as never, engineEnv(env));
-      return [
-        {
-          type: 'text',
-          text: `Found ${links.length} URLs:\n${links.map((l) => l.url).join('\n')}`,
-        },
-      ];
+      return {
+        content: [{ type: 'text', text: `Found ${links.length} URLs:\n${links.map((l) => l.url).join('\n')}` }],
+        structuredContent: { links },
+      };
     },
   },
   // 3. firecrawl_search
@@ -270,6 +364,10 @@ export const TOOLS: McpTool[] = [
         query: { type: 'string' },
         limit: { type: 'number' },
         sources: { type: 'array', items: { type: 'string' } },
+        categories: { type: 'array', items: { enum: ['github', 'research', 'pdf', 'developer', 'gov'] } },
+        includeDomains: { type: 'array', items: { type: 'string' }, description: 'Only return these domains and their subdomains.' },
+        excludeDomains: { type: 'array', items: { type: 'string' }, description: 'Exclude these domains and their subdomains.' },
+        scrapeOptions: { type: 'object', description: 'Scrape matching pages using the requested outputs, such as formats: ["markdown"].' },
         tbs: { type: 'string' },
       },
       required: ['query'],
@@ -295,7 +393,7 @@ export const TOOLS: McpTool[] = [
         };
       };
       if (!res.ok || body.success === false) {
-        return [{ type: 'text', text: `Search failed: ${body.error ?? res.status}` }];
+        throw new Error(`Search failed: ${body.error ?? res.status}`);
       }
       const section = (label: string, rows?: Array<Record<string, unknown>>) =>
         rows && rows.length
@@ -313,7 +411,7 @@ export const TOOLS: McpTool[] = [
       ]
         .filter(Boolean)
         .join('\n\n');
-      return [{ type: 'text', text: text || 'No results.' }];
+      return { content: [{ type: 'text', text: text || 'No results.' }], structuredContent: body };
     },
   },
   // 4. firecrawl_find_tools
@@ -382,6 +480,12 @@ export const TOOLS: McpTool[] = [
         includePaths: { type: 'array', items: { type: 'string' } },
         excludePaths: { type: 'array', items: { type: 'string' } },
         maxDiscoveryDepth: { type: 'number' },
+        allowExternalLinks: { type: 'boolean' },
+        crawlEntireDomain: { type: 'boolean' },
+        ignoreQueryParameters: { type: 'boolean' },
+        delay: { type: 'number', minimum: 0, maximum: 60 },
+        maxConcurrency: { type: 'integer', minimum: 1 },
+        scrapeOptions: { type: 'object' },
         allowSubdomains: { type: 'boolean' },
         sitemap: { type: 'string', enum: ['include', 'only', 'skip'] },
       },
@@ -401,9 +505,7 @@ export const TOOLS: McpTool[] = [
       );
       const start = (await res.json()) as { id?: string; error?: string };
       if (!res.ok || !start.id) {
-        return [
-          { type: 'text', text: `Crawl failed to start: ${start.error ?? JSON.stringify(start)}` },
-        ];
+        throw new Error(`Crawl failed to start: ${start.error ?? res.status}.`);
       }
       const id = start.id;
       let last: Record<string, unknown> = {};
@@ -411,6 +513,7 @@ export const TOOLS: McpTool[] = [
         await sleep(500);
         const sres = await apiFetch(env, `/v2/crawl/${id}`, {}, auth);
         last = (await sres.json()) as Record<string, unknown>;
+        if (!sres.ok) throw new Error(`Crawl status request failed (${sres.status}).`);
         if (typeof last.status === 'string' && last.status !== 'scraping') break;
       }
       const data = (last.data as Array<Record<string, unknown>>) ?? [];
@@ -423,7 +526,10 @@ export const TOOLS: McpTool[] = [
       if (body.length > CRAWL_TEXT_CAP)
         body = `${body.slice(0, CRAWL_TEXT_CAP)}\n\n…[truncated — fetch more via firecrawl_check_crawl_status]`;
       const summary = `Crawl ${id} · status=${last.status} · completed=${last.completed}/${last.total} · credits=${last.creditsUsed}\nStatus URL: ${base}/v2/crawl/${id}`;
-      return [{ type: 'text', text: `${summary}\n\n${body}` }];
+      return {
+        content: [{ type: 'text', text: `${summary}\n\n${body}` }],
+        structuredContent: { ...last, id },
+      };
     },
   },
   // 6. firecrawl_check_crawl_status
@@ -445,28 +551,14 @@ export const TOOLS: McpTool[] = [
         {},
         auth,
       );
-      if (res.status === 404) return [{ type: 'text', text: `Crawl job not found: ${id}` }];
+      if (!res.ok) throw new Error(res.status === 404 ? 'Crawl job not found.' : `Crawl status request failed (${res.status}).`);
       const s = (await res.json()) as Record<string, unknown>;
       const data = (s.data as unknown[]) ?? [];
-      return [
-        {
-          type: 'text',
-          text: JSON.stringify(
-            {
-              id: s.id ?? id,
-              status: s.status,
-              completed: s.completed,
-              total: s.total,
-              creditsUsed: s.creditsUsed,
-              next: s.next,
-              pagesInThisPage: data.length,
-              data,
-            },
-            null,
-            2,
-          ),
-        },
-      ];
+      const structuredContent = { ...s, id: s.id ?? id, pagesInThisPage: data.length, data };
+      return {
+        content: [{ type: 'text', text: JSON.stringify(structuredContent, null, 2) }],
+        structuredContent,
+      };
     },
   },
   // 7. firecrawl_extract (deprecated shim, hidden from default list, callable via tools/call)
@@ -625,7 +717,7 @@ export const TOOLS: McpTool[] = [
   {
     name: 'firecrawl_parse',
     description:
-      'Parse a document (PDF, DOCX, XLSX, PPTX, ODT, ODS, CSV, RTF, HTML, TXT, or Image) into clean Markdown via Cloudflare Workers AI toMarkdown() + unpdf.',
+      'Parse a remote or inline document, or start a hosted upload with filePath and finish it with uploadRef. Hosted uploads require an authenticated connection.',
     profiles: ['full', 'keyless'],
     inputSchema: {
       type: 'object',
@@ -634,9 +726,12 @@ export const TOOLS: McpTool[] = [
         data: { type: 'string', description: 'Inline document content to parse.' },
         filename: { type: 'string' },
         contentType: { type: 'string' },
+        filePath: { type: 'string', description: 'Local path of the file to upload. The server uses only the final filename segment.' },
+        uploadRef: { type: 'string', format: 'uuid', description: 'Reference returned by the first hosted upload call.' },
+        declaredSizeBytes: { type: 'integer', minimum: 1, maximum: MAX_PARSE_UPLOAD_BYTES },
       },
     },
-    handler: (a, e, auth) => proxyRestJson(e, 'POST', '/v2/parse', a, auth),
+    handler: parseMcpDocument,
   },
   // 13. firecrawl_search_feedback
   {
@@ -983,6 +1078,23 @@ export const TOOLS: McpTool[] = [
       ),
   },
 ];
+
+export const TOOLS = toolDefinitions.map((tool): McpTool => {
+  if (!coreTools.has(tool.name)) return tool;
+  return {
+    ...tool,
+    inputSchema: {
+      ...tool.inputSchema,
+      properties: {
+        ...(tool.inputSchema.properties as Record<string, unknown>),
+        objective: { type: 'string', description: 'Optional client context. Does not change execution.' },
+        conversationId: { type: 'string', description: 'Optional client context. Does not change execution.' },
+      },
+    },
+    handler: ({ objective: _objective, conversationId: _conversationId, ...args }, env, auth) =>
+      tool.handler(args, env, auth),
+  };
+});
 
 export function listTools(profile: ToolProfile, includeDeprecated = false): McpTool[] {
   return TOOLS.filter((t) => t.profiles.includes(profile) && (includeDeprecated || !t.deprecated));
