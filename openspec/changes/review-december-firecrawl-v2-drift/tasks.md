@@ -4,6 +4,7 @@
 - [x] Record the reproducible semantic diff and candidate dispositions.
 - [x] Restore deterministic drift-check fixture coverage.
 - [x] Reconcile the v2 batch default and verify request admission with focused route fixtures.
-- [ ] Substantiate changed response behavior with focused fixtures.
+- [x] Verify observable branding image fields with focused extraction and v2 route fixtures.
+- [ ] Reconcile remaining response fields and document unsupported semantics.
 - [ ] Run full contract acceptance on isolated infrastructure and obtain review.
 - [ ] Promote the reviewed pin and disposition issue 5 with release evidence.

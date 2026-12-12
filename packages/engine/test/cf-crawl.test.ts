@@ -200,7 +200,7 @@ describe('Cloudflare Browser Rendering /crawl integration', () => {
           <link rel="icon" href="/favicon.ico" />
         </head>
         <body>
-          <img class="brand-logo" src="/assets/firecrawl-logo.svg" alt="Firecrawl Logo" />
+          <a href="/docs"><img class="brand-logo" src="/assets/firecrawl-logo.svg" alt="Firecrawl Logo" /></a>
           <img src="https://cdn.firecrawl.dev/hero.webp" srcset="/img/small.png 1x, /img/large.png 2x" />
           <a href="/docs" data-track="nav-docs">Docs</a>
         </body>
@@ -224,5 +224,26 @@ describe('Cloudflare Browser Rendering /crawl integration', () => {
     });
     expect(branding.brandName).toBe('Firecrawl');
     expect(branding.logo).toBe('https://firecrawl.dev/assets/firecrawl-logo.svg');
+    expect(branding.images).toEqual({
+      logo: 'https://firecrawl.dev/assets/firecrawl-logo.svg',
+      logoHref: 'https://firecrawl.dev/docs',
+      logoAlt: 'Firecrawl Logo',
+      favicon: 'https://firecrawl.dev/favicon.ico',
+    });
+    expect(branding.typography).not.toHaveProperty('lineHeights');
+  });
+
+  it('uses observed logo labels and excludes non-web destinations from nested branding metadata', () => {
+    const root = parseHtml(
+      '<a href="JAVASCRIPT:void(0)"><img src="/logo.svg" aria-label="Example"></a>',
+    );
+    expect(extractBranding(root, 'https://example.test', {}).images).toEqual({
+      logo: 'https://example.test/logo.svg',
+      logoHref: null,
+      logoAlt: 'Example',
+    });
+    expect(
+      extractBranding(parseHtml('<p>No image</p>'), 'https://example.test', {}),
+    ).not.toHaveProperty('images');
   });
 });
