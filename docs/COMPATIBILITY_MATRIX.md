@@ -148,3 +148,19 @@ The release is **not** labeled "fully Firecrawl compatible" until the pinned v1+
 contracts and the major official-SDK paths pass. Today: core + premium families + TS/Python SDKs +
 MCP core tools are VERIFIED; the honest remaining gaps are the low-priority diagnostics endpoints and
 the externally-blocked Stripe commerce layer.
+
+## December 2026 v2 drift candidate
+
+The accepted v2 pin still refers to the November review above. The v2 artifact
+available on December 12 has SHA-256
+`c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d`
+and is 536749 bytes. It supersedes the unreviewed artifact recorded in
+[issue 5](https://github.com/heymegabyte/crawl.cheap/issues/5). The v1 bytes
+are unchanged.
+
+The [candidate review](evidence/firecrawl-v2-2026-12-12/dispositions.json)
+enumerates 57 changed fields and operations across 23 locations. The omitted
+`ignoreInvalidURLs` batch default differs, and the upstream branding
+line-height response changes type. These and the newly described optional
+fields need focused contract evidence before pin promotion. This candidate
+review does not change the accepted compatibility claims above.

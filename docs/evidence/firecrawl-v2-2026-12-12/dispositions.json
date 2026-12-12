@@ -1,0 +1,484 @@
+{
+  "state": "candidate-review",
+  "source": "https://docs.firecrawl.dev/api-reference/v2-openapi.json",
+  "issue": "https://github.com/heymegabyte/crawl.cheap/issues/5",
+  "baseline": {
+    "sha256": "ca3d83a0ff8001f0b2e722e0fc7722e1e4e3b9e0e920a5a6d5ebec33001f2c38",
+    "bytes": 490961
+  },
+  "candidate": {
+    "sha256": "c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d",
+    "bytes": 536749
+  },
+  "supersededIssueCandidate": {
+    "sha256": "0276c965b1db295ca798d3a37571bf2f02bae7a8ad6e0c548fa8a23664253109",
+    "bytes": 522066
+  },
+  "totals": {
+    "locations": 23,
+    "review": 16,
+    "additive": 32,
+    "documentation": 9,
+    "leaves": 57
+  },
+  "changeSetSha256": "5154b7c7c89d48873948c592a1906ec269a5b7452c6e0a3a262084e88592a9d6",
+  "sections": [
+    {
+      "label": "POST /scrape",
+      "changes": [
+        {
+          "at": "POST /scrape.responses.400.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.402.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.403.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.404.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.408",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Existing local timeout path. Verify the complete error envelope."
+        },
+        {
+          "at": "POST /scrape.responses.409.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /scrape.responses.503.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "POST /parse",
+      "changes": [
+        {
+          "at": "POST /parse.responses.400.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /parse.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "POST /batch/scrape",
+      "changes": [
+        {
+          "at": "POST /batch/scrape.requestBody.content.application/json.schema.allOf[0].properties.ignoreInvalidURLs.default",
+          "kind": "value",
+          "mechanicalClassification": "value",
+          "disposition": "Behavioral incompatibility. Omitted flag defaults to true locally and false upstream."
+        },
+        {
+          "at": "POST /batch/scrape.requestBody.content.application/json.schema.allOf[0].properties.ignoreInvalidURLs.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        }
+      ]
+    },
+    {
+      "label": "POST /crawl",
+      "changes": [
+        {
+          "at": "POST /crawl.responses.400",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /crawl.responses.500.content.application/json.schema.properties.success",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /crawl.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "POST /map",
+      "changes": [
+        {
+          "at": "POST /map.responses.408",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Existing local timeout path. Verify the complete error envelope."
+        },
+        {
+          "at": "POST /map.responses.500.content.application/json.schema.properties.success",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /map.responses.500.content.application/json.schema.properties.code",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /map.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "POST /agent",
+      "changes": [
+        {
+          "at": "POST /agent.responses.500.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "POST /agent.responses.500.content.application/json.schema.properties.success",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /agent.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "POST /search",
+      "changes": [
+        {
+          "at": "POST /search.requestBody.content.application/json.schema.properties.enrichment",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive wire feature. Local semantics unverified."
+        },
+        {
+          "at": "POST /search.responses.200.content.application/json.schema.properties.data.properties.additionalResults",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive wire feature. Local semantics unverified."
+        },
+        {
+          "at": "POST /search.responses.408.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        },
+        {
+          "at": "POST /search.responses.500.content.application/json.schema.properties.jobId",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive error metadata. Local presence and value unverified."
+        }
+      ]
+    },
+    {
+      "label": "GET /search/research/proteins",
+      "changes": [
+        {
+          "at": "GET /search/research/proteins",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema Formats",
+      "changes": [
+        {
+          "at": "schema Formats.items.oneOf[15].description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "schema Formats.items.oneOf[15].properties.maxResolution",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive wire feature. Local semantics unverified."
+        }
+      ]
+    },
+    {
+      "label": "schema ScrapeOptions",
+      "changes": [
+        {
+          "at": "schema ScrapeOptions.properties.maxAge.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "schema ScrapeOptions.properties.parsers.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "schema ScrapeOptions.properties.lockdown.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        }
+      ]
+    },
+    {
+      "label": "schema ScrapeResponse",
+      "changes": [
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.brandName",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.logo.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.fonts.items.properties.role",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.typography.properties.lineHeights.properties.heading.type",
+          "kind": "value",
+          "mechanicalClassification": "value",
+          "disposition": "Response type change. Requires local fixtures against the exact upstream numeric contract."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.typography.properties.lineHeights.properties.body.type",
+          "kind": "value",
+          "mechanicalClassification": "value",
+          "disposition": "Response type change. Requires local fixtures against the exact upstream numeric contract."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.images.properties.logo.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.images.properties.logoHref",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.branding.properties.images.properties.logoAlt",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.gtin",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.mpn",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.condition",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.availability.properties.inStock.nullable",
+          "kind": "added",
+          "mechanicalClassification": "additive",
+          "disposition": "Additive branding or product result metadata. Local values and nullability unverified."
+        },
+        {
+          "at": "schema ScrapeResponse.properties.data.properties.product.properties.variants.items.properties.availability.properties.inStock.description",
+          "kind": "value",
+          "mechanicalClassification": "documentation",
+          "disposition": "Documentation change. Described semantics require independent runtime evidence."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinOrganism",
+      "changes": [
+        {
+          "at": "schema ResearchProteinOrganism",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinMatchedBy",
+      "changes": [
+        {
+          "at": "schema ResearchProteinMatchedBy",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinEvidence",
+      "changes": [
+        {
+          "at": "schema ResearchProteinEvidence",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinStatement",
+      "changes": [
+        {
+          "at": "schema ResearchProteinStatement",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinGoTerm",
+      "changes": [
+        {
+          "at": "schema ResearchProteinGoTerm",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinInteraction",
+      "changes": [
+        {
+          "at": "schema ResearchProteinInteraction",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinFeature",
+      "changes": [
+        {
+          "at": "schema ResearchProteinFeature",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinEntry",
+      "changes": [
+        {
+          "at": "schema ResearchProteinEntry",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinCandidate",
+      "changes": [
+        {
+          "at": "schema ResearchProteinCandidate",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinFoundResponse",
+      "changes": [
+        {
+          "at": "schema ResearchProteinFoundResponse",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinAmbiguousResponse",
+      "changes": [
+        {
+          "at": "schema ResearchProteinAmbiguousResponse",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    },
+    {
+      "label": "schema ResearchProteinNotFoundResponse",
+      "changes": [
+        {
+          "at": "schema ResearchProteinNotFoundResponse",
+          "kind": "type",
+          "mechanicalClassification": "BREAKING?",
+          "disposition": "Additive upstream surface. No local support claim."
+        }
+      ]
+    }
+  ]
+}
