@@ -8,6 +8,7 @@
     "gen:seo": "node scripts/sync-theme-tools.mjs && node scripts/gen-seo.mjs",
     "predeploy": "node scripts/sync-theme-tools.mjs && node scripts/gen-seo.mjs",
     "dev": "wrangler dev",
+    "test": "node --test worker.test.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
