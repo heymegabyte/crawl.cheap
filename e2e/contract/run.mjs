@@ -15,14 +15,33 @@
  *   node e2e/contract/run.mjs
  */
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const API = process.env.API ?? 'https://api.crawl.cheap';
-const DIR = path.dirname(new URL(import.meta.url).pathname);
+const DIR = path.dirname(fileURLToPath(import.meta.url));
 const UP = path.resolve(DIR, '../../packages/contracts/upstream');
+const candidate = process.env.CONTRACT_V2_CANDIDATE;
+const candidateSha = process.env.CONTRACT_V2_SHA256;
+const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(API).hostname);
+if (candidate && (!loopback || !/^[a-f0-9]{64}$/u.test(candidateSha ?? ''))) {
+  throw new Error('A candidate contract requires a loopback API and exact SHA-256');
+}
+const reportPath = process.env.CONTRACT_REPORT_PATH ?? path.join(DIR, 'report.json');
+const identities = {};
+function readSpec(version, file) {
+  const bytes = fs.readFileSync(file);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  if (version === 'v2' && candidate && sha256 !== candidateSha) {
+    throw new Error('Candidate OpenAPI SHA-256 does not match');
+  }
+  identities[version] = { sha256, bytes: bytes.length };
+  return JSON.parse(bytes);
+}
 const SPECS = {
-  v2: JSON.parse(fs.readFileSync(path.join(UP, 'v2-openapi.json'), 'utf8')),
-  v1: JSON.parse(fs.readFileSync(path.join(UP, 'v1-openapi.json'), 'utf8')),
+  v2: readSpec('v2', candidate ?? path.join(UP, 'v2-openapi.json')),
+  v1: readSpec('v1', path.join(UP, 'v1-openapi.json')),
 };
 const UA = { 'user-agent': 'crawl-cheap-contract/1.0' };
 
@@ -115,8 +134,11 @@ async function issueKey() {
     headers: { 'content-type': 'application/json', ...UA },
     body: '{}',
   });
+  if (!r.ok) throw new Error('Contract key issuance returned HTTP ' + r.status);
   const j = await r.json();
-  return j.apiKey || j.data?.apiKey || null;
+  const key = j.apiKey || j.data?.apiKey;
+  if (typeof key !== 'string' || !key) throw new Error('Contract key issuance returned no key');
+  return key;
 }
 
 // Probe one operation: send its real method with an invalid/empty body so served
@@ -146,7 +168,8 @@ async function probe(prefix, method, tmpl, key) {
 
 const report = {
   api: API,
-  generatedFor: 'firecrawl-openapi-pin',
+  generatedFor: candidate ? 'firecrawl-openapi-candidate' : 'firecrawl-openapi-pin',
+  identities,
   versions: {},
   coverage: {},
   conformance: [],
@@ -193,7 +216,16 @@ function schema200(pathKey, method) {
 }
 async function conform(label, pathKey, method, reqBody) {
   const sch = schema200(pathKey, method);
-  if (!sch) return ok(`${label}: documented 200 schema found`, false, 'no 200 schema in spec');
+  if (!sch) {
+    report.conformance.push({
+      label,
+      op: `${method.toUpperCase()} ${pathKey}`,
+      status: null,
+      conforms: false,
+      diffs: ['no documented 200 schema'],
+    });
+    return ok(`${label}: documented 200 schema found`, false, 'no 200 schema in spec');
+  }
   const init = {
     method,
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', ...UA },
@@ -201,7 +233,12 @@ async function conform(label, pathKey, method, reqBody) {
   if (reqBody) init.body = JSON.stringify(reqBody);
   const r = await fetch(`${API}/v2${pathKey.replace(/\{[^}]+\}/g, 'x')}`, init);
   const body = await r.json().catch(() => null);
-  const errs = body ? V.validate(body, sch) : ['no JSON body'];
+  const errs =
+    r.status === 200
+      ? body
+        ? V.validate(body, sch)
+        : ['no JSON body']
+      : [`Expected HTTP 200, received ${r.status}`];
   report.conformance.push({
     label,
     op: `${method.toUpperCase()} ${pathKey}`,
@@ -268,8 +305,8 @@ console.log('\nFOCUSED (v2 2026-10-27 delta):');
   );
 }
 
-fs.writeFileSync(path.join(DIR, 'report.json'), JSON.stringify(report, null, 2));
-console.log(`\n${pass} passed, ${fail} failed · report → e2e/contract/report.json\n`);
+fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
+console.log(`\n${pass} passed, ${fail} failed · report → ${reportPath}\n`);
 
 // Status gate (MEG-99 AC2): it is a real regression for a SERVED write operation (POST/PUT/
 // DELETE) to answer 5xx, and for it to answer 2xx while the probe sent an intentionally empty
@@ -279,6 +316,10 @@ const statusBreaks = [];
 const statusNotes = [];
 for (const [v, cov] of Object.entries(report.coverage))
   for (const r of cov.rows) {
+    if (r.status === 0) {
+      statusBreaks.push(`${v} ${r.op}: request failed before an HTTP response`);
+      continue;
+    }
     if (!r.served) continue;
     const method = r.op.split(' ')[0];
     if (r.status >= 500) statusBreaks.push(`${v} ${r.op} → ${r.status}`);
@@ -292,7 +333,7 @@ report.statusGate = {
   breaks: statusBreaks,
   emptyList200: statusNotes,
 };
-fs.writeFileSync(path.join(DIR, 'report.json'), JSON.stringify(report, null, 2));
+fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
 console.log(
   `\nGATE (status, MEG-99 AC2): served operations ${statusNotes.length} empty 200 (read-only, ok) · ` +
     `${statusBreaks.length} breaks`,
@@ -302,15 +343,13 @@ ok(
   statusBreaks.length === 0,
   statusBreaks.slice(0, 6).join(' | '),
 );
-console.log(`\n${pass} passed, ${fail} failed · report → e2e/contract/report.json\n`);
+console.log(`\n${pass} passed, ${fail} failed · report → ${reportPath}\n`);
 // Report once, with the gate included.
-fs.writeFileSync(path.join(DIR, 'report.json'), JSON.stringify(report, null, 2));
+fs.writeFileSync(reportPath, JSON.stringify(report, null, 2));
 
-// Gate on conformance of the core sync endpoints only; NOT-SERVED is a documented
-// coverage fact, not a test failure (the matrix tracks it honestly).
-const coreConformFails = report.conformance.filter(
-  (c) => ['scrape', 'map'].includes(c.label) && !c.conforms,
-).length;
+// Gate on all conformance probes. Unimplemented routes remain visible in coverage.
+const conformanceFailures = report.conformance.filter((c) => !c.conforms).length;
 // Focused deltas gate too: a regression here is a real conformance break, not a coverage fact.
 const focusedFails = (report.focused ?? []).filter((f) => !f.ok).length;
-process.exit(coreConformFails === 0 && focusedFails === 0 && statusBreaks.length === 0 ? 0 : 1);
+process.exitCode =
+  conformanceFailures === 0 && focusedFails === 0 && statusBreaks.length === 0 ? 0 : 1;

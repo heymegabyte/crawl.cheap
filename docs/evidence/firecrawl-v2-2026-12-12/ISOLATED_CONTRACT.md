@@ -1,0 +1,26 @@
+# December Firecrawl contract fixture run
+
+The exact candidate v2 document `c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d`
+and accepted v1 document were exercised through the repository contract runner
+and the real Hono API entrypoint. Only synthetic HTML and provider responses
+were used. The fixture has no live database or provider credentials and
+intercepts all network activity.
+
+The runner reports 56 of 57 v2 routes and 23 of 23 v1 routes. The new upstream
+proteins route is the unimplemented v2 operation. Scrape, map, search and
+credit-usage returned HTTP 200 with conforming response bodies. The attributes
+fixture passed. The coverage status gate found no 5xx or unidentified transport
+failures. A separate injected HTTP 503 with a valid-looking map payload correctly
+failed the response conformance gate.
+
+Run the fixture from `apps/api` with the exact unmodified candidate file:
+
+```sh
+CONTRACT_V2_CANDIDATE=/absolute/path/to/v2-candidate.json \
+CONTRACT_V2_SHA256=c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d \
+./node_modules/.bin/vitest run test/firecrawl-contract-isolated.test.ts
+```
+
+Coverage identifies whether a route answered. Conformance is proven only
+for the listed fixture journeys. Acceptance of upstream compatibility
+claims and the production pin still requires independent review.

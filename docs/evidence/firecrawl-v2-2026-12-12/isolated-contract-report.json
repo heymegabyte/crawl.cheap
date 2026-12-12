@@ -1,0 +1,505 @@
+{
+  "api": "http://127.0.0.1:8787",
+  "generatedFor": "firecrawl-openapi-candidate",
+  "identities": {
+    "v2": {
+      "sha256": "c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d",
+      "bytes": 536749
+    },
+    "v1": {
+      "sha256": "d30b8816c05054b596b02d7dc8f39cb186ac79108b03113f3f4c9eee86300781",
+      "bytes": 132167
+    }
+  },
+  "versions": {
+    "v2": {
+      "title": "Firecrawl API",
+      "version": "v2",
+      "openapi": "3.0.0"
+    },
+    "v1": {
+      "title": "Firecrawl API",
+      "version": "v1",
+      "openapi": "3.0.0"
+    }
+  },
+  "coverage": {
+    "v2": {
+      "total": 57,
+      "served": 56,
+      "rows": [
+        {
+          "op": "GET /agent/{jobId}/snapshots/{snapshotId}",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /agent/{jobId}/trace",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "DELETE /agent/{jobId}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /agent/{jobId}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /agent",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /agent",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /batch/scrape/{id}/errors",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /batch/scrape/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /batch/scrape/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /batch/scrape",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/{id}/errors",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /crawl/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/active",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /crawl/params-preview",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /crawl",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /extract/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /extract",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /feedback",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /interact/{sessionId}/execute",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /interact/{sessionId}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /interact",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /interact",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /map",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /monitor/{monitorId}/checks/{checkId}",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "GET /monitor/{monitorId}/checks",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "POST /monitor/{monitorId}/run",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "DELETE /monitor/{monitorId}",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "GET /monitor/{monitorId}",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "PATCH /monitor/{monitorId}",
+          "served": true,
+          "status": 404
+        },
+        {
+          "op": "GET /monitor",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /monitor",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /parse/formats",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /parse",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /scrape/{jobId}/interact",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /scrape/{jobId}/interact",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /scrape/{jobId}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /scrape",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /search/{jobId}/feedback",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /search/developer",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /search/developer",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /search/gov",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /search/gov",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /search/research/papers/{id}/similar",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /search/research/papers/{id}",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /search/research/papers",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /search/research/proteins",
+          "served": false,
+          "status": 404
+        },
+        {
+          "op": "POST /search",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /support/ask",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /team/activity",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/credit-usage/historical",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/credit-usage",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/queue-status",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/threat-protection",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "PUT /team/threat-protection",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /team/token-usage/historical",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/token-usage",
+          "served": true,
+          "status": 200
+        }
+      ]
+    },
+    "v1": {
+      "total": 23,
+      "served": 23,
+      "rows": [
+        {
+          "op": "GET /batch/scrape/{id}/errors",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /batch/scrape/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /batch/scrape/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /batch/scrape",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/{id}/errors",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "DELETE /crawl/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /crawl/active",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "POST /crawl",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /deep-research/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /deep-research",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /extract/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /extract",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /llmstxt/{id}",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /llmstxt",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /map",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /scrape",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "POST /search",
+          "served": true,
+          "status": 400
+        },
+        {
+          "op": "GET /team/credit-usage/historical",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/credit-usage",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/queue-status",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/token-usage/historical",
+          "served": true,
+          "status": 200
+        },
+        {
+          "op": "GET /team/token-usage",
+          "served": true,
+          "status": 200
+        }
+      ]
+    }
+  },
+  "conformance": [
+    {
+      "label": "scrape",
+      "op": "POST /scrape",
+      "status": 200,
+      "conforms": true,
+      "diffs": []
+    },
+    {
+      "label": "map",
+      "op": "POST /map",
+      "status": 200,
+      "conforms": true,
+      "diffs": []
+    },
+    {
+      "label": "search",
+      "op": "POST /search",
+      "status": 200,
+      "conforms": true,
+      "diffs": []
+    },
+    {
+      "label": "credit-usage",
+      "op": "GET /team/credit-usage",
+      "status": 200,
+      "conforms": true,
+      "diffs": []
+    }
+  ],
+  "focused": [
+    {
+      "label": "attributes format returns data.attributes rows",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "statusGate": {
+    "ok": true,
+    "breaks": [],
+    "emptyList200": [
+      "v2 GET /agent/{jobId}/snapshots/{snapshotId} → 200",
+      "v2 GET /agent/{jobId}/trace → 200",
+      "v2 GET /agent → 200",
+      "v2 GET /crawl/active → 200",
+      "v2 GET /interact → 200",
+      "v2 GET /monitor → 200",
+      "v2 GET /parse/formats → 200",
+      "v2 GET /search/research/papers/{id}/similar → 200",
+      "v2 GET /search/research/papers/{id} → 200",
+      "v2 GET /team/activity → 200",
+      "v2 GET /team/credit-usage/historical → 200",
+      "v2 GET /team/credit-usage → 200",
+      "v2 GET /team/queue-status → 200",
+      "v2 GET /team/threat-protection → 200",
+      "v2 GET /team/token-usage/historical → 200",
+      "v2 GET /team/token-usage → 200",
+      "v1 GET /crawl/active → 200",
+      "v1 GET /team/credit-usage/historical → 200",
+      "v1 GET /team/credit-usage → 200",
+      "v1 GET /team/queue-status → 200",
+      "v1 GET /team/token-usage/historical → 200",
+      "v1 GET /team/token-usage → 200"
+    ]
+  }
+}
