@@ -51,3 +51,27 @@ previous behavior. The loopback probe now validates the saved response after
 the product scrape. For historical v2 jobs whose saved product object lacks
 the required title, URL or variants, readback omits the optional product
 extension and leaves the saved document intact.
+
+## Coordinated release rehearsal
+
+The Worker bundle at `a46521d` compiled with Wrangler dry run. The uploaded
+artifact estimate was 1,076.83 KiB compressed. In a separate archived copy, the
+proposed pin matched the candidate digest and the saved November pin matched
+the original manifest digest. The explicit delta guard accepted the exact
+candidate compared with itself. That integrity check leaves approval of the
+November-to-December transition open.
+
+For release acceptance, bind the accepted transition to the exact two file
+digests and the classified delta fingerprint. Record the current Worker
+deployment and the corresponding Git revision before promotion. The same
+release revision must contain the runtime change, pin, manifest and approved
+disposition. Retain the November file bytes and prior Worker version for
+rollback. Keep unsupported surfaces visible in the compatibility matrix.
+
+Verify the deployed Worker revision, health, v1 product output, v2 fresh and
+saved product and branding, and warmed product cache and lockdown with
+dedicated test fixtures. Use the December schema to check response bodies.
+If acceptance fails, restore the prior Worker version and revert the paired
+pin and runtime revision. Verify the prior deployment, contract identity and
+health again before resuming rollouts. No rollback or production write was
+performed in the rehearsal.
