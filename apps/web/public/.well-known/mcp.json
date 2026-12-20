@@ -28,6 +28,21 @@
       }
     },
     {
+      "profile": "full",
+      "url": "https://crawl.cheap/mcp",
+      "transport": "streamable-http",
+      "capabilities": [
+        "tools",
+        "resources",
+        "prompts"
+      ],
+      "auth": {
+        "type": "oauth2",
+        "authorization_server": "https://api.crawl.cheap",
+        "protected_resource_metadata": "https://mcp.crawl.cheap/.well-known/oauth-protected-resource"
+      }
+    },
+    {
       "profile": "search",
       "url": "https://mcp.crawl.cheap/v2/mcp-search",
       "transport": "streamable-http",

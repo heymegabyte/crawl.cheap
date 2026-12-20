@@ -403,6 +403,9 @@ mount('/mcp', 'full');
 mount('/v2/mcp-search', 'search');
 mount('/v2/mcp-keyless', 'keyless');
 
+/** Exported for conformance tests (drives the Hono app without the Sentry wrapper). */
+export { app };
+
 export default Sentry.withSentry(sentryOptions, {
   fetch: (req: Request, env: Env, ctx: ExecutionContext) => app.fetch(req, env, ctx),
 } satisfies ExportedHandler<Env>);

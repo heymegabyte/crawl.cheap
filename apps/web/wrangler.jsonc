@@ -3,11 +3,21 @@
   "name": "crawl-cheap-web",
   "main": "worker.mjs",
   "compatibility_date": "2026-09-23",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/health"] },
+  // The Worker runs first ONLY for /api/health (liveness) and /mcp + /mcp/*
+  // (forwarded to the crawl-cheap-mcp Worker); every other path serves static
+  // assets unchanged.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/health", "/mcp", "/mcp/*"],
+  },
   "observability": { "enabled": true },
   "workers_dev": true,
   "routes": [
     { "pattern": "crawl.cheap", "custom_domain": true },
     { "pattern": "www.crawl.cheap", "custom_domain": true },
   ],
+  // Same-zone service binding so https://crawl.cheap/mcp reaches the live
+  // Firecrawl-compatible MCP Worker without a public hop.
+  "services": [{ "binding": "MCP", "service": "crawl-cheap-mcp" }],
 }
