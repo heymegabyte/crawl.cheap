@@ -1,0 +1,5 @@
+- [x] Verify the production upload-slot, upload, and parse-by-ID REST flow using a public PDF.
+- [x] Add hosted MCP upload initiation, multipart upload, and parse by reference without removing existing modes.
+- [x] Limit upload completion to the owning team and an unexpired slot. Keep parse inputs out of MCP trace telemetry.
+- [x] Verify owner, other-team and unauthenticated behavior locally and run the API tests and both type checks.
+- [ ] Obtain production rollout authorization, deploy API before MCP, and compare the live hosted file workflow from an authenticated Primary client.

@@ -5,5 +5,5 @@ Disallow: /admin/
 Disallow: /webhook/
 Disallow: /mcp/
 
-Sitemap: https://fuegol.ink/sitemap.xml
-# GEO / LLM Discovery: https://fuegol.ink/llms.txt
+Sitemap: https://crawl.cheap/sitemap.xml
+# GEO / LLM Discovery: https://crawl.cheap/llms.txt

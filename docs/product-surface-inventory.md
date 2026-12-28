@@ -1,6 +1,6 @@
 # Product Surface Inventory
 
-> **Purpose:** enumerate every Firecrawl surface `fuegol.ink` must reach compatibility with, each
+> **Purpose:** enumerate every Firecrawl surface `crawl.cheap` must reach compatibility with, each
 > with an explicit status. This is the master checklist; the deeper rationale lives in
 > `docs/firecrawl-compatibility.md`, and the pass-by-pass record lives in `docs/convergence-log.md`.
 
@@ -57,13 +57,26 @@ against the defined contract rather than a fake 200. Specifically:
   available today** via `POST /v2/scrape` with `{type:"json"}`; the async batch-extract jobs are
   what remain planned.
 
-## Legacy v1 adapters
+## Legacy v1 adapters (23/23 operations — 100% live)
 
-| Method | Path          | Purpose                             | Status  |
-| ------ | ------------- | ----------------------------------- | ------- |
-| POST   | `/v1/scrape`  | v1 scrape adapter                   | 🟡 live |
-| POST   | `/v1/map`     | v1 map adapter (returns `string[]`) | 🟡 live |
-| —      | other `/v1/*` | remaining v1 surface                | ⛔      |
+| Method | Path                                              | Purpose                                                      | Status  |
+| ------ | ------------------------------------------------- | ------------------------------------------------------------ | ------- |
+| POST   | `/v1/scrape`                                      | v1 scrape (`extract`/`jsonOptions`, `parsePDF`, `actions`)   | ✅ live |
+| POST   | `/v1/map`                                         | v1 map (returns `links: string[]`)                           | ✅ live |
+| POST   | `/v1/crawl`                                       | v1 crawl (`maxDepth`, `ignoreSitemap`, `allowBackwardLinks`) | ✅ live |
+| GET    | `/v1/crawl/:id`                                   | v1 crawl status (`next` pagination, omitted on completion)   | ✅ live |
+| DELETE | `/v1/crawl/:id`                                   | v1 crawl cancel                                              | ✅ live |
+| GET    | `/v1/crawl/:id/errors`                            | v1 crawl errors + `robotsBlocked`                            | ✅ live |
+| GET    | `/v1/crawl/active` · `/v1/crawl/ongoing`          | v1 active crawls list                                        | ✅ live |
+| POST   | `/v1/batch/scrape` (+ status/cancel/errors)       | v1 batch scrape                                              | ✅ live |
+| POST   | `/v1/search`                                      | v1 search (returns flat `data: Document[]`)                  | ✅ live |
+| POST   | `/v1/extract` · GET `/v1/extract/:id`             | v1 structured extraction                                     | ✅ live |
+| POST   | `/v1/deep-research` · GET `/v1/deep-research/:id` | v1 deep research                                             | ✅ live |
+| POST   | `/v1/llmstxt` · GET `/v1/llmstxt/:id`             | v1 LLMs.txt generation (+ `/v1/generate-llmstxt*` aliases)   | ✅ live |
+| GET    | `/v1/team/credit-usage` (+ historical)            | v1 team credit usage                                         | ✅ live |
+| GET    | `/v1/team/token-usage` (+ historical)             | v1 team token usage                                          | ✅ live |
+| GET    | `/v1/team/queue-status` · `/v1/concurrency-check` | v1 queue & concurrency check                                 | ✅ live |
+| POST   | `/v1/x402/search`                                 | v1 x402 search endpoint                                      | ✅ live |
 
 ## Out-of-scope-for-now upstream families
 
@@ -89,9 +102,9 @@ stateless **`createMcpHandler`** (`McpAgent` is legacy).
 
 **Status: all ⛔** (next increment). Planned endpoints:
 
-- `mcp.fuegol.ink/v2/mcp` — full profile
-- `mcp.fuegol.ink/v2/mcp-search` — the frozen 9-tool search profile
-- `mcp.fuegol.ink/mcp` — documented alias
+- `mcp.crawl.cheap/v2/mcp` — full profile
+- `mcp.crawl.cheap/v2/mcp-search` — the frozen 9-tool search profile
+- `mcp.crawl.cheap/mcp` — documented alias
 
 ### Profiles
 
@@ -140,20 +153,20 @@ Profile membership columns: **Full** (every tool), **Search** (search-only-9), *
 
 ## Other surfaces
 
-| Surface        | Host              | Status     |
-| -------------- | ----------------- | ---------- |
-| Website        | `fuegol.ink`      | ⛔ planned |
-| Dashboard      | `app.fuegol.ink`  | ⛔ planned |
-| Docs           | `docs.fuegol.ink` | ⛔ planned |
-| TypeScript SDK | —                 | ⛔ planned |
-| Python SDK     | —                 | ⛔ planned |
-| CLI            | —                 | ⛔ planned |
+| Surface        | Host               | Status     |
+| -------------- | ------------------ | ---------- |
+| Website        | `crawl.cheap`      | ⛔ planned |
+| Dashboard      | `app.crawl.cheap`  | ⛔ planned |
+| Docs           | `docs.crawl.cheap` | ⛔ planned |
+| TypeScript SDK | —                  | ⛔ planned |
+| Python SDK     | —                  | ⛔ planned |
+| CLI            | —                  | ⛔ planned |
 
 ## Compatibility definition
 
 An existing Firecrawl client should only need to:
 
-1. **Change the base URL** to `api.fuegol.ink`, and
-2. **Use a NEW fuegol key** — never its existing `fc-` key.
+1. **Change the base URL** to `api.crawl.cheap`, and
+2. **Use a NEW crawl.cheap key** — never its existing `fc-` key.
 
 No other code changes. That is the compatibility bar every surface above is measured against.

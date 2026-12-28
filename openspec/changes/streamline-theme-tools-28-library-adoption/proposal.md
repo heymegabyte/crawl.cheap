@@ -1,8 +1,8 @@
-# OpenSpec Proposal — Streamline `@theme.tools` 28-Library Thin-Shell Adoption (`fuegol.ink`)
+# OpenSpec Proposal — Streamline `@theme.tools` 28-Library Thin-Shell Adoption (`crawl.cheap`)
 
 ## 1. Intent & Scope
 
-- **Project**: `fuegol.ink` (`saas-shortener-link-engine`)
+- **Project**: `crawl.cheap` (`commercial-field-service-and-client-sites`)
 - **Objective**: Ensure every screen, section, component, worker endpoint, audio/video pipeline, and observability hook delegates to the canonical **28 `@theme.tools/*` Libraries** via `theme.tools.json` (`schemaVersion: 2`) and `src/theme-tools-thin-shell.ts`.
 
 ## 2. Canonical Delegations

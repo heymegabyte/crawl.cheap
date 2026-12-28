@@ -1,0 +1,3 @@
+- [x] 1. Reproduce the ambiguous setting despite matching public health.
+- [x] 2. Make both documented routes explicit and lock down the configuration test.
+- [x] 3. Compare production build output, effective routing, API tests and live responses.

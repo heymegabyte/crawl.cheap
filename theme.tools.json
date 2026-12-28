@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "project": "fuegol.ink",
-  "primaryDomain": "fuegol.ink",
-  "archetype": "saas-shortener-link-engine",
+  "project": "crawl.cheap",
+  "primaryDomain": "crawl.cheap",
+  "archetype": "commercial-field-service-and-client-sites",
   "consumerMode": "thin-shell",
   "canonicalUpstream": "https://github.com/heymegabyte/theme.tools",
   "runtimeAdapterPath": "src/theme-tools-thin-shell.ts",
@@ -21,6 +21,21 @@
     "@theme.tools/blog",
     "@theme.tools/catalog",
     "@theme.tools/testing",
+    "@theme.tools/workflows",
+    "@theme.tools/integrations",
+    "@theme.tools/social",
+    "@theme.tools/scheduling",
+    "@theme.tools/signing",
+    "@theme.tools/forms",
+    "@theme.tools/links",
+    "@theme.tools/keys",
+    "@theme.tools/notifications",
+    "@theme.tools/crm",
+    "@theme.tools/inbox",
+    "@theme.tools/billing",
+    "@theme.tools/status",
+    "@theme.tools/kb",
+    "@theme.tools/dataplane",
     "@theme.tools/telemetry",
     "@theme.tools/auth",
     "@theme.tools/flags",
@@ -28,15 +43,7 @@
     "@theme.tools/seo-geo",
     "@theme.tools/media-video",
     "@theme.tools/crawl-research",
-    "@theme.tools/i18n-a11y",
-    "@theme.tools/links",
-    "@theme.tools/keys",
-    "@theme.tools/billing",
-    "@theme.tools/workflows",
-    "@theme.tools/integrations",
-    "@theme.tools/notifications",
-    "@theme.tools/status",
-    "@theme.tools/kb"
+    "@theme.tools/i18n-a11y"
   ],
   "discoveredScreensAndSectionsCount": 25,
   "discoveredScreensAndSections": [
@@ -55,16 +62,16 @@
     "packages/contracts/test/pricing.test.ts",
     "packages/contracts/test/scrape-formats.test.ts",
     "packages/engine/src/browser.ts",
+    "packages/engine/src/catalog-manifest.ts",
+    "packages/engine/src/cf-crawl.ts",
+    "packages/engine/src/chunker.ts",
     "packages/engine/src/extract-ai.ts",
     "packages/engine/src/extract-content.ts",
     "packages/engine/src/fetcher.ts",
     "packages/engine/src/html-to-markdown.ts",
     "packages/engine/src/index.ts",
     "packages/engine/src/interact.ts",
-    "packages/engine/src/map.ts",
-    "packages/engine/src/metadata.ts",
-    "packages/engine/src/parse.ts",
-    "packages/engine/src/planner.ts"
+    "packages/engine/src/map.ts"
   ],
   "screenAndSectionBindings": [
     {
@@ -102,22 +109,13 @@
     "fullCatalogEnabled": true,
     "componentCount": 100,
     "postIndex": "content/posts/index.json",
-    "routes": [
-      "/blog",
-      "/blog/:slug",
-      "/blog/:slug/edit",
-      "/blog/api/:slug"
-    ]
+    "routes": ["/blog", "/blog/:slug", "/blog/:slug/edit", "/blog/api/:slug"]
   },
   "voiceAndMediaEngine": {
     "package": "@theme.tools/media-video",
     "primaryProvider": "voicekit",
     "creditsGrantUsd": 17000,
-    "fallbackChain": [
-      "voicekit",
-      "melotts-workers-ai",
-      "piper-local"
-    ],
+    "fallbackChain": ["voicekit", "melotts-workers-ai", "piper-local"],
     "replacesDeprecated": "elevenlabs"
   },
   "telemetry8Pillar": {
@@ -142,11 +140,7 @@
     "rateLimitRules": 1,
     "securityHeaders": 4,
     "cacheRules": 2,
-    "compressionAlgorithms": [
-      "zstd",
-      "brotli",
-      "gzip"
-    ],
+    "compressionAlgorithms": ["zstd", "brotli", "gzip"],
     "configRules": 1,
     "urlNormalizationScope": "both",
     "zoneSettingsCount": 25

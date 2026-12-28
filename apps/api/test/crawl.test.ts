@@ -1,53 +1,50 @@
 import { describe, it, expect } from 'vitest';
-import { SsrfError } from '@fuegol/engine';
+import { SsrfError } from '@crawlcheap/engine';
 import crawlRoute from '../src/routes/crawl';
 import { makeApp, postJson, postRaw, demoEnv, authedEnv, authHeader } from './_harness';
 import type { Env } from '../src/env';
 
 const app = makeApp(crawlRoute);
 
+// A real UUID for :id routes (the route calls assertUuidOrFail).
+const JOB_UUID = '11111111-2222-4333-8444-555555555555';
+// The static-admin principal (API_KEYS) resolves to teamId "env-admin"; the crawl GET
+// ownership check compares runner.getOwner() against that teamId.
+const OWNER_TEAM = 'env-admin';
+
 /**
- * Build a fake CRAWL Durable Object namespace. `get()`/`idFromName()` are stubbed; the
- * returned stub's RPC methods are supplied per-test so no real DO (or network) runs.
+ * Build a fake CRAWL Durable Object namespace. `getCrawlRunner` delegates to this stub's
+ * RPC methods when `env.CRAWL` is present, so no real DO (or network) ever runs.
  */
 function fakeCrawlNamespace(stub: Record<string, unknown>): Env['CRAWL'] {
   return {
-    idFromName: (_name: string) => ({ name: _name }),
-    get: (_id: unknown) => stub,
+    idFromName: (name: string) => ({ name }),
+    get: () => stub,
   } as unknown as Env['CRAWL'];
 }
 
-function crawlEnv(stub: Record<string, unknown>, authed = true): Env {
-  const base = authed ? authedEnv() : demoEnv();
-  return { ...base, CRAWL: fakeCrawlNamespace(stub), SERVICE_ORIGIN: 'https://api.fuegol.ink' };
+function crawlEnv(stub: Record<string, unknown>, base: Env = authedEnv()): Env {
+  return {
+    ...base,
+    CRAWL: fakeCrawlNamespace(stub),
+    SERVICE_ORIGIN: 'https://api.crawl.cheap',
+  };
 }
 
 describe('POST /v2/crawl — auth gate', () => {
   it('401s unauthenticated caller when demo mode is off', async () => {
-    // authed=true base → DEMO_MODE=false; no Authorization header is sent → 401.
+    // authedEnv base → DEMO_MODE=false; no Authorization header is sent → 401.
     const res = await app.request(
       '/v2/crawl',
       postJson({ url: 'https://example.com' }),
-      crawlEnv({ start: async () => {} }, true),
+      crawlEnv({ start: async () => {} }),
     );
     expect(res.status).toBe(401);
     expect((await res.json()).success).toBe(false);
   });
 });
 
-describe('POST /v2/crawl — binding + validation', () => {
-  it('501s when the CRAWL DO binding is absent', async () => {
-    const res = await app.request(
-      '/v2/crawl',
-      postJson({ url: 'https://example.com' }, authHeader),
-      authedEnv(), // no CRAWL binding
-    );
-    expect(res.status).toBe(501);
-    const body = await res.json();
-    expect(body.success).toBe(false);
-    expect(body.error).toMatch(/CRAWL Durable Object binding/i);
-  });
-
+describe('POST /v2/crawl — validation', () => {
   it('400s a missing url', async () => {
     let started = false;
     const res = await app.request(
@@ -57,6 +54,7 @@ describe('POST /v2/crawl — binding + validation', () => {
         start: async () => {
           started = true;
         },
+        getOwner: async () => OWNER_TEAM,
       }),
     );
     expect(res.status).toBe(400);
@@ -111,7 +109,7 @@ describe('POST /v2/crawl — success + start errors', () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(typeof body.id).toBe('string');
-    expect(body.url).toBe(`https://api.fuegol.ink/v2/crawl/${body.id}`);
+    expect(body.url).toBe(`https://api.crawl.cheap/v2/crawl/${body.id}`);
     expect(seen).toHaveLength(1);
   });
 
@@ -147,17 +145,41 @@ describe('POST /v2/crawl — success + start errors', () => {
 });
 
 describe('GET /v2/crawl/:id — status', () => {
+  it('400s a non-UUID job id', async () => {
+    const res = await app.request(
+      '/v2/crawl/not-a-uuid',
+      { headers: authHeader },
+      crawlEnv({ getOwner: async () => OWNER_TEAM, status: async () => null }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe('BAD_REQUEST');
+  });
+
   it('404s when the DO reports no job', async () => {
-    const res = await app.request('/v2/crawl/missing-id', undefined, crawlEnv({ status: async () => null }));
+    const res = await app.request(
+      `/v2/crawl/${JOB_UUID}`,
+      { headers: authHeader },
+      crawlEnv({ getOwner: async () => OWNER_TEAM, status: async () => null }),
+    );
     expect(res.status).toBe(404);
     expect((await res.json()).success).toBe(false);
   });
 
+  it('404s when the job is owned by another team', async () => {
+    const res = await app.request(
+      `/v2/crawl/${JOB_UUID}`,
+      { headers: authHeader },
+      crawlEnv({ getOwner: async () => 'someone-else', status: async () => ({}) }),
+    );
+    expect(res.status).toBe(404);
+  });
+
   it('returns a normalized status payload with a paging `next` link', async () => {
     const res = await app.request(
-      '/v2/crawl/job-123?skip=0',
-      undefined,
+      `/v2/crawl/${JOB_UUID}?skip=0`,
+      { headers: authHeader },
       crawlEnv({
+        getOwner: async () => OWNER_TEAM,
         status: async (_skip: number, _n: number) => ({
           status: 'scraping',
           total: 100,
@@ -172,18 +194,20 @@ describe('GET /v2/crawl/:id — status', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
+    expect(body.id).toBe(JOB_UUID);
     expect(body.status).toBe('scraping');
     expect(body.total).toBe(100);
     expect(body.completed).toBe(10);
-    expect(body.next).toBe('https://api.fuegol.ink/v2/crawl/job-123?skip=10');
+    expect(body.next).toBe(`https://api.crawl.cheap/v2/crawl/${JOB_UUID}?skip=10`);
     expect(Array.isArray(body.data)).toBe(true);
   });
 
   it('sets next:null when there is no further page', async () => {
     const res = await app.request(
-      '/v2/crawl/job-done',
-      undefined,
+      `/v2/crawl/${JOB_UUID}`,
+      { headers: authHeader },
       crawlEnv({
+        getOwner: async () => OWNER_TEAM,
         status: async () => ({
           status: 'completed',
           total: 5,
@@ -200,32 +224,15 @@ describe('GET /v2/crawl/:id — status', () => {
     expect(body.next).toBeNull();
     expect(body.completedAt).toBe('2026-01-01T00:01:00Z');
   });
-
-  it('501s status when the CRAWL binding is absent', async () => {
-    const res = await app.request('/v2/crawl/anything', undefined, authedEnv());
-    expect(res.status).toBe(501);
-  });
-});
-
-describe('GET /v2/crawl/active — placeholder enumeration', () => {
-  it('returns an empty crawls list with an explanatory note', async () => {
-    const res = await app.request('/v2/crawl/active', undefined, crawlEnv({}));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.success).toBe(true);
-    expect(body.crawls).toEqual([]);
-    expect(body.note).toMatch(/registry/i);
-  });
 });
 
 describe('DELETE /v2/crawl/:id — cancel', () => {
-  it('404s when the DO cannot find the job to cancel', async () => {
-    const res = await app.request('/v2/crawl/nope', { method: 'DELETE' }, crawlEnv({ cancel: async () => false }));
-    expect(res.status).toBe(404);
-  });
-
   it('returns { status:cancelled } on success', async () => {
-    const res = await app.request('/v2/crawl/job-1', { method: 'DELETE' }, crawlEnv({ cancel: async () => true }));
+    const res = await app.request(
+      `/v2/crawl/${JOB_UUID}`,
+      { method: 'DELETE', headers: authHeader },
+      crawlEnv({ getOwner: async () => OWNER_TEAM, cancel: async () => true }),
+    );
     expect(res.status).toBe(200);
     expect((await res.json()).status).toBe('cancelled');
   });

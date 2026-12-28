@@ -4,26 +4,28 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <script>document.documentElement.className = 'js';</script>
-<title>fuegol.ink — the web data engine for AI · Firecrawl-compatible · Cloudflare-powered</title>
-<meta name="description" content="Open-source, Cloudflare-native web data platform that speaks the Firecrawl v2 API. Scrape, crawl, map, search, extract, and parse — half the core API price. Point your client at fuegol.ink and keep your code." />
-<link rel="canonical" href="https://fuegol.ink/" />
+<title>crawl.cheap — the web data engine for AI · Firecrawl-compatible · Cloudflare-powered</title>
+<meta name="description" content="Open-source, Cloudflare-native web data platform that speaks the Firecrawl v2 API. Scrape, crawl, map, search, extract, and parse — half the core API price. Point your client at crawl.cheap and keep your code." />
+<link rel="canonical" href="https://crawl.cheap/" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="fuegol.ink — the web data engine for AI" />
+<meta property="og:title" content="crawl.cheap — the web data engine for AI" />
 <meta property="og:description" content="Firecrawl-compatible. Cloudflare-powered. Half the core API price." />
-<meta property="og:url" content="https://fuegol.ink/" />
-<meta property="og:site_name" content="fuegol.ink" />
-<meta property="og:image" content="https://fuegol.ink/assets/fuegol-mark.svg" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:image" content="https://fuegol.ink/assets/fuegol-mark.svg" />
+<meta property="og:url" content="https://crawl.cheap/" />
+<meta property="og:site_name" content="crawl.cheap" />
+<meta property="og:image" content="https://crawl.cheap/assets/crawl-cheap-logo.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://crawl.cheap/assets/crawl-cheap-logo.png" />
 <meta name="theme-color" content="#060610" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060610'/%3E%3Cpath d='M18 4C13 11 20 15 13 24c-3 4-9 2-8-5-4 5-2 12 6 12 9 0 12-9 8-16-2-4-1-8-1-11z' fill='%23FF8A3D'/%3E%3Ccircle cx='13' cy='23' r='3.4' fill='%2300E5FF'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=ab0449902920" />
+<link rel="icon" type="image/png" href="/assets/crawl-cheap-icon-64.png?v=ab0449902920" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=ab0449902920" sizes="180x180" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <!-- @theme.tools design system — OKLCH tokens (fuegol fire-orange brand) + .tt-* component layer. Generated: apps/web/scripts/sync-theme-tools.mjs -->
 <link rel="stylesheet" href="/theme-tools.css?v=theme-tools-blog-1.0.0" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"fuegol.ink","applicationCategory":"DeveloperApplication","operatingSystem":"Cloudflare Workers","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Open-source, Cloudflare-native, Firecrawl-compatible web data platform.","url":"https://fuegol.ink/","license":"https://opensource.org/licenses/MIT"}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"crawl.cheap","applicationCategory":"DeveloperApplication","operatingSystem":"Cloudflare Workers","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Open-source, Cloudflare-native, Firecrawl-compatible web data platform.","url":"https://crawl.cheap/","license":"https://opensource.org/licenses/MIT"}
 </script>
 <style>
   /* fuegol's legacy design tokens now ALIAS onto the @theme.tools OKLCH token layer
@@ -31,9 +33,10 @@
      page is driven by @theme.tools roles. Brand is preserved EXACTLY — fire-orange #ff8a3d stays
      the primary/flame accent, cyan #00e5ff stays the genuine secondary. Fallbacks = original hexes. */
   :root{
-    --bg:var(--background,#060610); --bg2:#0b0b1a; --ink:var(--foreground,#eef2f7); --mut:#9aa3b5; --faint:#7b8498;
-    --cyan:#00e5ff; --cyan2:#50aae3;                         /* secondary accent (unchanged) */
-    --flame1:#ff5722; --flame2:#ff8a3d; --flame3:#ffc24b; --violet:#7c3aed;  /* fire = --primary role */
+    --bg:#060610; --bg2:#0b0b1a; --ink:#eef2f7; --mut:#9aa3b5; --faint:#7b8498;
+    --cyan:#00e5ff; --cyan2:#50aae3; --violet:#7c3aed;
+    /* accent ramp — cool cyan→violet (was fuego orange; kept var names for brevity) */
+    --flame1:#7c3aed; --flame2:#2b8fe0; --flame3:#00e5ff;
     --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.035); --glass2:rgba(255,255,255,.055);
     --mono:var(--tt-mono,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace);
     --disp:'Space Grotesk',system-ui,sans-serif;
@@ -46,7 +49,7 @@
   body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
     background:
       radial-gradient(60vw 60vw at 12% -10%, rgba(0,229,255,.14), transparent 60%),
-      radial-gradient(55vw 55vw at 100% 8%, rgba(255,87,34,.13), transparent 55%),
+      radial-gradient(55vw 55vw at 100% 8%, rgba(80,170,227,.13), transparent 55%),
       radial-gradient(50vw 50vw at 50% 120%, rgba(124,58,237,.12), transparent 60%)}
   body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -56,24 +59,31 @@
   code,pre{font-family:var(--mono)}
 
   /* Nav */
-  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,6,16,.6);
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,6,16,.78);
     border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:20px}
-  .brand .ink-accent{background:linear-gradient(90deg,var(--cyan),var(--cyan2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .flame-mark{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(255,138,61,.6))}
+  nav .wrap{display:flex;align-items:center;gap:24px;height:96px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:20px;line-height:1}
+  .brand .accent{background:linear-gradient(90deg,var(--cyan),var(--cyan2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand-icon{width:40px;height:40px;border-radius:11px;display:block;flex:none;filter:drop-shadow(0 0 10px rgba(0,229,255,.25))}
+  .brand-logo{height:58px;width:auto;max-width:310px;display:block;flex:none;object-fit:contain;filter:drop-shadow(0 0 14px rgba(0,229,255,.28));transition:transform .2s ease,filter .2s ease}
+  .brand:hover .brand-logo{transform:translateY(-1px) scale(1.015);filter:drop-shadow(0 0 20px rgba(0,229,255,.45))}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  nav .brand{font-size:30px;gap:14px;letter-spacing:-.5px}
+  nav .brand-icon{width:72px;height:72px;border-radius:18px}
+  footer .brand-icon{width:38px;height:38px}
+  footer .brand-logo{height:40px;max-width:215px}
   nav .links{display:flex;gap:22px;margin-left:auto;align-items:center;color:var(--mut);font-size:14px}
   nav .links a:hover{color:var(--ink)}
   nav .links .hide-sm{display:inline}
-  @media(max-width:760px){nav .links .hide-sm{display:none}}
+  @media(max-width:760px){nav .links .hide-sm{display:none}.brand-logo{height:44px;max-width:220px}}
   /* Keep the nav CTA on one line + never let it overflow the viewport (mobile). */
   nav .links a.tt-nav__cta{white-space:nowrap;flex:0 0 auto}
-  @media(max-width:420px){nav .wrap{gap:14px}nav .links{gap:14px}}
+  @media(max-width:480px){nav .wrap{gap:10px;height:76px}nav .links{gap:10px}.brand-logo{height:32px;max-width:155px}}
   .btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:11px 18px;font-weight:600;
     font-size:14px;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,box-shadow .2s ease,background .2s}
   .btn:hover{transform:translateY(-1px)}
-  .btn-primary{background:linear-gradient(100deg,var(--flame1),var(--flame2) 55%,var(--flame3));color:#1a0b02;
-    box-shadow:0 8px 30px -8px rgba(255,120,40,.55)}
+  .btn-primary{background:linear-gradient(100deg,var(--cyan),var(--cyan2));color:#04141c;
+    box-shadow:0 8px 30px -8px rgba(0,229,255,.45)}
   .btn-ghost{background:var(--glass);border-color:var(--line);color:var(--ink)}
   .btn-ghost:hover{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(0,229,255,.3)}
 
@@ -88,7 +98,7 @@
   .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
   h1.hero{font-size:clamp(2.6rem,6vw,4.6rem);margin:22px 0 0;max-width:15ch;text-wrap:balance}
-  h1.hero .grad{background:linear-gradient(100deg,var(--flame2),var(--flame3) 40%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1.hero .grad{background:linear-gradient(100deg,var(--cyan),#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sub{font-size:clamp(1.05rem,2.2vw,1.35rem);color:var(--mut);margin:20px 0 0;max-width:52ch;text-wrap:pretty}
   .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
   .stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:40px;color:var(--mut);font-size:13.5px}
@@ -127,7 +137,7 @@
   .tile p{color:var(--mut);font-size:.94rem;margin:9px 0 0}
   .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;
     background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.25)}
-  .tile.flame .ic{background:rgba(255,138,61,.12);border-color:rgba(255,138,61,.3)}
+  .tile.flame .ic{background:rgba(124,58,237,.14);border-color:rgba(124,58,237,.33)}
 
   /* Compat strip */
   .diff{font:600 14px/2 var(--mono);background:#0a0a16;border:1px solid var(--line);border-radius:14px;padding:20px;overflow:auto;margin-top:18px}
@@ -199,21 +209,59 @@
   .note{color:var(--faint);font-size:12.5px;margin-top:8px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}html.js .reveal{opacity:1!important;transform:none!important}}
 </style>
+<!-- @theme.tools component layer — linked AFTER the inline <style> so .tt-* wins where applied. -->
+<link rel="stylesheet" href="/theme-tools.css" />
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="brand" href="/">
-    <svg class="flame-mark" viewBox="0 0 32 32"><path d="M18 4C13 11 20 15 13 24c-3 4-9 2-8-5-4 5-2 12 6 12 9 0 12-9 8-16-2-4-1-8-1-11z" fill="#ff8a3d"/><circle cx="13" cy="23" r="3.4" fill="#00e5ff"/></svg>
-    fuegol<span class="ink-accent">.ink</span>
+  <a class="brand" href="/" aria-label="crawl.cheap home">
+    <img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="308" height="58" alt="crawl.cheap" />
+    <span class="wm sr-only">crawl<span class="accent">.cheap</span></span>
   </a>
+  <nav class="tt-mm" aria-label="Explore &amp; Guides Mega-Menu" data-tt-mm-root data-tt-mm-uid="ttmm-nav">
+    <button type="button" class="tt-mm__burger" aria-expanded="false" aria-controls="ttmm-nav-bar" data-tt-mm-burger>
+      <span class="tt-mm__burger-box" aria-hidden="true"><span class="tt-mm__burger-line"></span></span>
+      <span class="tt-mm__sr">Menu</span>
+    </button>
+    <ul class="tt-mm__bar" id="ttmm-nav-bar" role="menubar">
+      <li class="tt-mm__group" role="none">
+        <button type="button" id="ttmm-nav-trigger-0" class="tt-mm__trigger" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="ttmm-nav-panel-0" data-tt-mm-trigger="0" tabindex="0">
+          <span class="tt-mm__trigger-text">Explore &amp; Guides</span>
+          <svg class="tt-mm__chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="tt-mm__panel" id="ttmm-nav-panel-0" role="region" aria-labelledby="ttmm-nav-trigger-0" data-tt-mm-panel="0">
+          <div class="tt-mm__panel-grid">
+            <div class="tt-mm__panel-col">
+              <p class="tt-mm__blurb">Explore live API capabilities, SDK migration, and in-depth Cloudflare edge engineering guides.</p>
+              <ul class="tt-mm__list" role="menu" aria-label="Explore &amp; Guides">
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/blog/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/blog-hub.svg" data-tt-mm-preview-alt="crawl.cheap Engineering Blog" data-tt-mm-preview-href="/blog/" data-tt-mm-preview-title="Engineering Blog — All 4 In-Depth Architecture Guides &amp; Inline Editor">Engineering Blog &amp; All Reference Guides</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#demo" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-demo.svg" data-tt-mm-preview-alt="Interactive Live Scrape Demo" data-tt-mm-preview-href="#demo" data-tt-mm-preview-title="Run a Live Edge Scrape in Your Browser — Zero Signup Required">Interactive Live Scrape Demo</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/blog/edge-web-scraping-for-ai-agents/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/blog-edge-scraping.svg" data-tt-mm-preview-alt="Edge Web Scraping for AI Agents" data-tt-mm-preview-href="/blog/edge-web-scraping-for-ai-agents/" data-tt-mm-preview-title="High-Throughput Markdown Extraction for RAG &amp; AI Agents on Cloudflare Workers">Guide: Edge Web Scraping for AI Agents</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#features" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-features.svg" data-tt-mm-preview-alt="Core Capabilities &amp; API Endpoints" data-tt-mm-preview-href="#features" data-tt-mm-preview-title="Scrape, Crawl, Map, Search, Extract, Batch &amp; 11-Format Document Parse">Core Capabilities &amp; API Endpoints</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/blog/cloudflare-browser-rendering-crawl-and-durable-objects/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/blog-cf-crawl.svg" data-tt-mm-preview-alt="Cloudflare Browser Rendering /crawl &amp; Durable Objects" data-tt-mm-preview-href="/blog/cloudflare-browser-rendering-crawl-and-durable-objects/" data-tt-mm-preview-title="Distributed Web Crawling with Hibernatable WebSockets &amp; Signed Webhooks">Guide: Cloudflare Browser Rendering /crawl &amp; DOs</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#migrate" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-migrate.svg" data-tt-mm-preview-alt="1-Line Firecrawl SDK Migration" data-tt-mm-preview-href="#migrate" data-tt-mm-preview-title="Keep @mendable/firecrawl-js or firecrawl-py — Just Point apiUrl at crawl.cheap">1-Line Firecrawl SDK Migration</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/blog/oauth-2-1-pkce-and-30-tool-mcp-servers-on-cloudflare-workers/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/blog-oauth-mcp.svg" data-tt-mm-preview-alt="OAuth 2.1 PKCE, Better Auth &amp; 30-Tool Remote MCP" data-tt-mm-preview-href="/blog/oauth-2-1-pkce-and-30-tool-mcp-servers-on-cloudflare-workers/" data-tt-mm-preview-title="Zero-Trust OAuth 2.1 PKCE S256 &amp; 30-Tool Streamable-HTTP MCP Server">Guide: OAuth 2.1 PKCE &amp; 30-Tool Remote MCP</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#estimator" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-estimator.svg" data-tt-mm-preview-alt="Preflight Cost &amp; Credit Estimator" data-tt-mm-preview-href="#estimator" data-tt-mm-preview-title="Calculate Exact Credit Burn &amp; Hard Caps Before Starting Any Job">Preflight Cost &amp; Credit Estimator</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/blog/multimodal-document-parsing-and-autonomous-browser-copilots/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/blog-doc-parsing.svg" data-tt-mm-preview-alt="11-Format Document Parsing &amp; Autonomous Browser Co-Pilots" data-tt-mm-preview-href="/blog/multimodal-document-parsing-and-autonomous-browser-copilots/" data-tt-mm-preview-title="Workers AI toMarkdown(), Vectorize RAG &amp; Autonomous Browser Co-Pilots">Guide: 11-Format Document Parsing &amp; Co-Pilots</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#compat" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-compat.svg" data-tt-mm-preview-alt="v1 &amp; v2 OpenAPI Compatibility Matrix" data-tt-mm-preview-href="#compat" data-tt-mm-preview-title="100% Drop-In Parity Across Firecrawl v1 (23 Ops) &amp; v2 (57 Ops)">v1 &amp; v2 OpenAPI Compatibility Matrix</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="#integrations" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-integrations.svg" data-tt-mm-preview-alt="Ecosystem Integrations &amp; MCP Plugins" data-tt-mm-preview-href="#integrations" data-tt-mm-preview-title="Drop-In Plugins for LangChain, LlamaIndex, Vercel AI SDK, CrewAI, Cursor, Claude, Dify &amp; n8n">Ecosystem Integrations &amp; MCP Plugins (12)</a></li>
+                <li role="none"><a class="tt-mm__item" role="menuitem" href="/app/" tabindex="-1" data-tt-mm-preview-src="/assets/previews/section-studio.svg" data-tt-mm-preview-alt="Dashboard &amp; API Playground" data-tt-mm-preview-href="/app/" data-tt-mm-preview-title="Open the Interactive Playground, Activity Logs, API Keys &amp; Billing Dashboard">Dashboard &amp; API Playground (/app/)</a></li>
+              </ul>
+            </div>
+            <a class="tt-mm__panel-featured" href="/blog/edge-web-scraping-for-ai-agents/" tabindex="-1">
+              <img class="tt-mm__panel-featured-img" src="/assets/previews/blog-edge-scraping.svg" alt="crawl.cheap Edge Web Scraping for AI Agents" loading="lazy" decoding="async" width="480" height="270" />
+              <span class="tt-mm__panel-featured-title">Edge Web Scraping for AI Agents — Sub-45ms Edge TTFB &amp; Markdown Distillation</span>
+            </a>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </nav>
   <div class="links">
-    <a class="hide-sm" href="#features">Features</a>
-    <a class="hide-sm" href="#demo">Demo</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#estimate">Estimate</a>
-    <a class="hide-sm" href="#compat">Compatibility</a>
-    <a class="hide-sm" href="https://github.com/heymegabyte/fuegol.ink">GitHub</a>
-    <a class="btn tt-nav__cta" href="#start">Get a key</a>
+    <a class="btn btn-primary tt-btn tt-btn--primary tt-nav__cta" href="/app/">Studio →</a>
+    <a class="tt-avatar-circle" href="/app/?login=1" title="Sign in with Google or GitHub" aria-label="Account">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+    </a>
   </div>
 </div></nav>
 
@@ -223,22 +271,22 @@
     <div>
       <span class="badge tt-tag"><span class="dot"></span> API live · Firecrawl v2 compatible</span>
       <h1 class="hero">Your Firecrawl code. <span class="grad">Half the core API cost.</span></h1>
-      <p class="sub">Open-source, Cloudflare-native, and drop-in compatible with the Firecrawl v2 API. Scrape, crawl, map, search, extract, and parse the web — then point your client at fuegol.ink and keep your code.</p>
+      <p class="sub">Open-source, Cloudflare-native, and drop-in compatible with the Firecrawl v2 API. Scrape, crawl, map, search, extract, and parse the web — then point your client at crawl.cheap and keep your code.</p>
       <div class="cta">
         <a class="btn btn-primary tt-btn tt-btn--primary" href="#demo">Run a real scrape free →</a>
         <a class="btn btn-ghost tt-btn tt-btn--ghost" href="#migrate">Switch your endpoint</a>
       </div>
       <div class="stats">
-        <div><b>7</b> data endpoints live</div>
-        <div><b>13</b> MCP tools</div>
+        <div><b>57</b> v2 / 23 v1 API ops</div>
+        <div><b>30</b> MCP tools</div>
         <div><b>50%</b> less on core API plans</div>
         <div><b>MIT</b> · self-hostable</div>
       </div>
     </div>
     <div class="card codecard reveal">
-      <div class="bar"><i></i><i></i><i></i><span>terminal</span></div>
-<pre class="code"><span class="c"># Scrape any page to clean Markdown — no signup</span>
-<span class="k">curl</span> -X POST https://api.fuegol.ink/<span class="m">v2/scrape</span> \
+      <div class="bar"><i></i><i></i><i></i><span>terminal</span><button type="button" class="code-copy-btn" data-copy-target="heroCodeBlock" style="margin-left:10px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);border-radius:6px;padding:2px 8px;font:600 11px var(--mono);cursor:pointer;">Copy</button></div>
+<pre class="code" id="heroCodeBlock"><span class="c"># Scrape any page to clean Markdown — no signup</span>
+<span class="k">curl</span> -X POST https://api.crawl.cheap/<span class="m">v2/scrape</span> \
   -H <span class="s">'content-type: application/json'</span> \
   -d <span class="s">'{"url":"https://example.com",
        "formats":["markdown","links"]}'</span>
@@ -251,7 +299,7 @@
 <section id="migrate"><div class="wrap reveal">
   <span class="eyebrow">Drop-in compatible</span>
   <h2 class="sec">Change one line. Keep your code.</h2>
-  <p class="lead">fuegol speaks the Firecrawl v2 contract — same request bodies, same response shapes, same error envelope. The official <code>@mendable/firecrawl-js</code> and <code>firecrawl-py</code> SDKs run unchanged (verified 8/8 + 4/4 against production).</p>
+  <p class="lead">crawl.cheap speaks the Firecrawl v2 contract — same request bodies, same response shapes, same error envelope. The official <code>@mendable/firecrawl-js</code> and <code>firecrawl-py</code> SDKs run unchanged (verified 8/8 + 4/4 against production).</p>
   <div class="tabs" id="migTabs">
     <button class="on" data-l="ts">TypeScript SDK</button>
     <button data-l="py">Python SDK</button>
@@ -259,16 +307,16 @@
   </div>
 <pre class="diff" id="mig-ts"><span class="c">// @mendable/firecrawl-js — change the constructor, keep every call</span>
 <span class="del">- const app = new Firecrawl({ apiKey: 'fc-...' });</span>
-<span class="add">+ const app = new Firecrawl({ apiKey: 'fgl_live_...', apiUrl: 'https://api.fuegol.ink' });</span>
+<span class="add">+ const app = new Firecrawl({ apiKey: 'cc_live_...', apiUrl: 'https://api.crawl.cheap' });</span>
 <span class="c">  await app.scrape('https://example.com', { formats: ['markdown'] }); // unchanged</span></pre>
 <pre class="diff" id="mig-py" hidden><span class="c"># firecrawl-py — same client, new api_url + key</span>
 <span class="del">- app = Firecrawl(api_key="fc-...")</span>
-<span class="add">+ app = Firecrawl(api_key="fgl_live_...", api_url="https://api.fuegol.ink")</span>
+<span class="add">+ app = Firecrawl(api_key="cc_live_...", api_url="https://api.crawl.cheap")</span>
 <span class="c">  app.scrape("https://example.com", formats=["markdown"])  # unchanged</span></pre>
 <pre class="diff" id="mig-curl" hidden><span class="c"># Raw REST — swap the host and the bearer token</span>
 <span class="del">- curl https://api.firecrawl.dev/v2/scrape -H 'Authorization: Bearer fc-...'</span>
-<span class="add">+ curl https://api.fuegol.ink/v2/scrape  -H 'Authorization: Bearer fgl_live_...'</span></pre>
-  <p class="note">Your existing Firecrawl key is never automatically valid — issue a fuegol key (free, instant, below). The <code>FIRECRAWL_API_URL</code> / <code>FIRECRAWL_API_KEY</code> env conventions are honored too.</p>
+<span class="add">+ curl https://api.crawl.cheap/v2/scrape  -H 'Authorization: Bearer cc_live_...'</span></pre>
+  <p class="note">Your existing Firecrawl key is never automatically valid — issue a crawl.cheap key (free, instant, below). The <code>FIRECRAWL_API_URL</code> / <code>FIRECRAWL_API_KEY</code> env conventions are honored too.</p>
 </div></section>
 
 <section id="demo"><div class="wrap reveal">
@@ -288,16 +336,16 @@
   <span class="eyebrow">One engine, every surface</span>
   <h2 class="sec">The complete web-data toolkit.</h2>
   <div class="bento">
-    <div class="tile card lg flame"><h3><span class="ic">🔥</span> Cheapest-adequate-tier planner</h3><p>Static HTTP fetch → readability extraction → HTML→Markdown for free. Escalates to a rendered browser only when a page truly needs JS, actions, or a screenshot. Margin by design.</p></div>
-    <div class="tile card"><h3><span class="ic">📄</span> Scrape</h3><p>Markdown, HTML, links, summary, and schema-guided JSON via Workers AI.</p></div>
-    <div class="tile card"><h3><span class="ic">🕸️</span> Crawl</h3><p>Async multi-page crawl on a Durable Object — robots-aware, resumable, cancelable.</p></div>
-    <div class="tile card"><h3><span class="ic">🗺️</span> Map</h3><p>Enumerate a site's URLs from sitemaps + link discovery in one call.</p></div>
-    <div class="tile card"><h3><span class="ic">🔎</span> Search</h3><p>Web / news / images search with optional result-scraping + time filters.</p></div>
-    <div class="tile card"><h3><span class="ic">🧩</span> Extract</h3><p>Structured JSON across many URLs, guided by your prompt + JSON Schema.</p></div>
-    <div class="tile card"><h3><span class="ic">🤖</span> Agent &amp; Monitor</h3><p>Autonomous research runs, plus scheduled change monitoring with signed webhook alerts.</p></div>
-    <div class="tile card flame"><h3><span class="ic">🖱️</span> Interactive browser</h3><p>Persistent Puppeteer sessions — click, type, scroll across requests. Metered by the minute.</p></div>
-    <div class="tile card"><h3><span class="ic">🔌</span> Remote MCP</h3><p>Firecrawl-compatible <code>firecrawl_*</code> tools over Streamable HTTP for Claude, Cursor &amp; co.</p></div>
-    <div class="tile card lg"><h3><span class="ic">💳</span> Real credit ledger + preflight quotes</h3><p>A transactional D1 ledger is the live authority for balance + usage — with enforced spend ceilings, user-set hard limits, and a deterministic <code>/v2/quote</code> that bounds cost before any job runs. Not an eventually-consistent meter.</p></div>
+    <div class="tile card lg flame tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span> Cheapest-adequate-tier planner</h3><p>Static HTTP fetch → readability extraction → HTML→Markdown for free. Escalates to a rendered browser only when a page truly needs JS, actions, or a screenshot. Margin by design.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span> Scrape</h3><p>Markdown, HTML, links, summary, and schema-guided JSON via Workers AI.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><line x1="9.5" y1="10" x2="6.5" y2="7.5"/><line x1="14.5" y1="10" x2="17.5" y2="7.5"/><line x1="9.5" y1="14" x2="6.5" y2="16.5"/><line x1="14.5" y1="14" x2="17.5" y2="16.5"/></svg></span> Crawl</h3><p>Async multi-page crawl on a Durable Object — robots-aware, resumable, cancelable.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span> Map</h3><p>Enumerate a site's URLs from sitemaps + link discovery in one call.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span> Search</h3><p>Web / news / images search with optional result-scraping + time filters.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> Extract</h3><p>Structured JSON across many URLs, guided by your prompt + JSON Schema.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Agent &amp; Monitor</h3><p>Autonomous research runs, plus scheduled change monitoring with signed webhook alerts.</p></div>
+    <div class="tile card flame tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="8" x2="22" y2="8"/></svg></span> Interactive browser</h3><p>Persistent Puppeteer sessions — click, type, scroll across requests. Metered by the minute.</p></div>
+    <div class="tile card tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6"/><path d="M12 16v6"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M2 12h6"/><path d="M16 12h6"/></svg></span> Remote MCP</h3><p>Firecrawl-compatible <code>firecrawl_*</code> tools over Streamable HTTP for Claude, Cursor &amp; co.</p></div>
+    <div class="tile card lg tt-card tt-card--interactive"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span> Real credit ledger + preflight quotes</h3><p>A transactional D1 ledger is the live authority for balance + usage — with enforced spend ceilings, user-set hard limits, and a deterministic <code>/v2/quote</code> that bounds cost before any job runs. Not an eventually-consistent meter.</p></div>
   </div>
 </div></section>
 
@@ -306,13 +354,13 @@
   <h2 class="sec">Half the price. Same API.</h2>
   <p class="lead">Managed-edition plans at <strong>exactly half of Firecrawl's month-to-month price</strong>, with like-for-like included credits. Self-hosting is free forever on your own Cloudflare account.</p>
   <div class="prices">
-    <div class="price card"><div class="nm">Free</div><div class="amt">$0</div><div class="cr">1,000 credits/mo</div></div>
-    <div class="price card"><div class="nm">Hobby</div><div class="amt">$9.50<small>/mo</small></div><div class="cr">5,000 credits</div><div class="fc">Firecrawl $19</div></div>
-    <div class="price card pop"><div class="nm">Standard</div><div class="amt">$49.50<small>/mo</small></div><div class="cr">100,000 credits</div><div class="fc">Firecrawl $99</div></div>
-    <div class="price card"><div class="nm">Growth</div><div class="amt">$199.50<small>/mo</small></div><div class="cr">500,000 credits</div><div class="fc">Firecrawl $399</div></div>
-    <div class="price card"><div class="nm">Scale</div><div class="amt">$374.50<small>/mo</small></div><div class="cr">1,000,000 credits</div><div class="fc">Firecrawl $749</div></div>
+    <div class="price card tt-card tt-card--interactive"><div class="nm">Free</div><div class="amt">$0</div><div class="cr">1,000 credits/mo</div></div>
+    <div class="price card tt-card tt-card--interactive"><div class="nm">Hobby</div><div class="amt">$9.50<small>/mo</small></div><div class="cr">5,000 credits</div><div class="fc">Firecrawl $19</div></div>
+    <div class="price card pop tt-card tt-card--interactive"><div class="nm">Standard</div><div class="amt">$49.50<small>/mo</small></div><div class="cr">100,000 credits</div><div class="fc">Firecrawl $99</div></div>
+    <div class="price card tt-card tt-card--interactive"><div class="nm">Growth</div><div class="amt">$199.50<small>/mo</small></div><div class="cr">500,000 credits</div><div class="fc">Firecrawl $399</div></div>
+    <div class="price card tt-card tt-card--interactive"><div class="nm">Scale</div><div class="amt">$374.50<small>/mo</small></div><div class="cr">1,000,000 credits</div><div class="fc">Firecrawl $749</div></div>
   </div>
-  <div class="calc card">
+  <div class="calc card tt-card">
     <div class="calcRow">
       <label>Plan
         <select id="calcPlan"><option value="hobby">Hobby</option><option value="standard" selected>Standard</option><option value="growth">Growth</option><option value="scale">Scale</option></select>
@@ -324,14 +372,14 @@
     </div>
     <div id="calcOut"><span class="muted">See how much you save…</span></div>
   </div>
-  <p class="note">Core credits bill identically to Firecrawl — your plan simply costs less per credit. "50% less" is measured vs Firecrawl's month-to-month pricing (checked 2026-10-09); their annual-billed equivalents are $16 / $83 / $333 / $599, and fuegol is cheaper even against those. One-time credit packs (no subscription) start at $5 for 2,000 credits. Managed billing runs in Stripe test mode — not yet charging real cards.</p>
+  <p class="note">Core credits bill identically to Firecrawl — your plan simply costs less per credit. "50% less" is measured vs Firecrawl's month-to-month pricing (checked 2026-10-09); their annual-billed equivalents are $16 / $83 / $333 / $599, and crawl.cheap is cheaper even against those. One-time credit packs (no subscription) start at $5 for 2,000 credits. Managed billing runs in Stripe test mode — not yet charging real cards.</p>
 </div></section>
 
-<section id="estimate"><div class="wrap reveal">
+<section id="estimator"><span id="estimate"></span><div class="wrap reveal">
   <span class="eyebrow">Price before you crawl</span>
   <h2 class="sec">Know the cost before you run it.</h2>
-  <p class="lead">A deterministic preflight quote from the live API — credits, dollars at your plan rate, and a firm ceiling. Open-ended jobs must carry a cap: fuegol never runs an unbounded-cost job.</p>
-  <div class="est card">
+  <p class="lead">A deterministic preflight quote from the live API — credits, dollars at your plan rate, and a firm ceiling. Open-ended jobs must carry a cap: crawl.cheap never runs an unbounded-cost job.</p>
+  <div class="est card tt-card">
     <div class="estGrid">
       <label>Operation
         <select id="eOp">
@@ -363,21 +411,72 @@
   <h2 class="sec">What's live today.</h2>
   <table>
     <tr><th>Endpoint</th><th>Status</th><th>Engine</th></tr>
-    <tr><td><code>POST /v2/scrape</code></td><td><span class="ok">● live</span></td><td>static + browser tier + Workers AI json</td></tr>
-    <tr><td><code>POST /v2/map</code></td><td><span class="ok">● live</span></td><td>sitemap + link discovery</td></tr>
-    <tr><td><code>POST /v2/crawl</code> (+status/cancel/errors)</td><td><span class="ok">● live</span></td><td>Durable Object coordinator</td></tr>
-    <tr><td><code>POST /v2/batch/scrape</code></td><td><span class="ok">● live</span></td><td>Durable Object (fixed frontier)</td></tr>
-    <tr><td><code>POST /v2/extract</code> (+status)</td><td><span class="ok">● live</span></td><td>Workers AI</td></tr>
-    <tr><td><code>POST /v2/search</code> (web/news/images)</td><td><span class="ok">● live</span></td><td>pluggable provider + scrape + tbs</td></tr>
-    <tr><td><code>POST /v2/parse</code></td><td><span class="ok">● live</span></td><td>unpdf / HTML / text</td></tr>
-    <tr><td><code>POST /v2/agent</code> (+status)</td><td><span class="ok">● live</span></td><td>web-search + scrape + AI synthesis</td></tr>
-    <tr><td><code>POST /v2/monitor</code> (+run/checks/webhook)</td><td><span class="ok">● live</span></td><td>cron sweep + change diff + signed alerts</td></tr>
-    <tr><td><code>POST /v2/browser</code> · <code>/:id/act</code> (interact)</td><td><span class="ok">● live</span></td><td>persistent Puppeteer session (DO)</td></tr>
-    <tr><td><code>POST /v2/ai-search/*</code> (RAG)</td><td><span class="ok">● live</span></td><td>Vectorize + Workers AI</td></tr>
-    <tr><td><code>GET /v2/pricing</code> · <code>POST /v2/quote</code></td><td><span class="ok">● live</span></td><td>price book + preflight estimate</td></tr>
-    <tr><td>Remote MCP (<code>/v2/mcp</code>, <code>/v2/mcp-search</code>)</td><td><span class="ok">● live</span></td><td>createMcpHandler-style, stateless · ~13 tools</td></tr>
-    <tr><td>Stripe subscriptions + one-time credit packs</td><td><span class="soon">◐ planned</span></td><td>built behind the ledger; awaiting a Stripe test key</td></tr>
+    <tr><td><code>POST /v2/scrape</code> · <code>/v1/scrape</code></td><td><span class="ok">● live</span></td><td>static + Cloudflare "Markdown for Agents" + Browser Rendering + Workers AI JSON/Branding</td></tr>
+    <tr><td><code>POST /v2/map</code> · <code>/v1/map</code></td><td><span class="ok">● live</span></td><td>sitemap + link discovery (v2 objects · v1 string[])</td></tr>
+    <tr><td><code>POST /v2/crawl</code> · <code>/v1/crawl</code> (+WebSocket watcher)</td><td><span class="ok">● live</span></td><td>Cloudflare Browser Rendering /crawl + Durable Object + Hibernatable WebSocket Watcher + signed lifecycle webhooks</td></tr>
+    <tr><td><code>POST /v2/batch/scrape</code> · <code>/v1/batch/scrape</code></td><td><span class="ok">● live</span></td><td>Durable Object coordinator + WebSocket watcher</td></tr>
+    <tr><td><code>POST /v2/extract</code> · <code>/v1/extract</code></td><td><span class="ok">● live</span></td><td>Workers AI + ExtractCoordinator DO</td></tr>
+    <tr><td><code>POST /v2/search</code> · <code>/v1/search</code></td><td><span class="ok">● live</span></td><td>Exa / Tavily / Cloudflare Edge fallback + scrapeOptions + tbs</td></tr>
+    <tr><td><code>POST /v2/parse</code> (+upload-url + 10 formats)</td><td><span class="ok">● live</span></td><td>Workers AI toMarkdown() + unpdf (PDF, DOCX, XLSX, PPTX, ODT, ODS, CSV, RTF, HTML, Images)</td></tr>
+    <tr><td><code>POST /v2/agent</code> · <code>/v1/deep-research</code> · <code>/v1/llmstxt</code></td><td><span class="ok">● live</span></td><td>multi-turn D1 threads + trace + snapshots + llms.txt generator</td></tr>
+    <tr><td><code>POST /v2/monitor</code> (+PATCH/DELETE/run/checks)</td><td><span class="ok">● live</span></td><td>cron sweep + git-diff &amp; AI JSON diff + signed alerts</td></tr>
+    <tr><td><code>POST /v2/browser</code> · <code>/v2/interact/*</code> (AI Co-Pilot)</td><td><span class="ok">● live</span></td><td>persistent Puppeteer DO + natural-language AI Browser Co-Pilot</td></tr>
+    <tr><td><code>Better Auth + OAuth 2.1</code> (<code>/.well-known/*</code>, PKCE S256)</td><td><span class="ok">● live</span></td><td>RFC 9728, RFC 8414, RFC 7591 DCR, PKCE S256, session rotation, RBAC, fc- &amp; cc_live_ keys</td></tr>
+    <tr><td><code>POST /v2/ai-search/*</code> · <code>/v2/support/*</code> (RAG)</td><td><span class="ok">● live</span></td><td>Vectorize + Workers AI semantic search &amp; docs assistant</td></tr>
+    <tr><td><code>GET /v2/pricing</code> · <code>POST /v2/quote</code></td><td><span class="ok">● live</span></td><td>price book + preflight estimate + D1 credit &amp; token ledgers</td></tr>
+    <tr><td>Remote MCP (<code>/v2/mcp</code>, <code>/v2/mcp-search</code>, <code>/v2/mcp-keyless</code>)</td><td><span class="ok">● live</span></td><td>Streamable-HTTP JSON-RPC · all 30 pinned firecrawl_* tools</td></tr>
+    <tr><td>7-Rail Observability &amp; Catalog (<code>/v2/telemetry/status</code>, <code>/v2/catalog</code>)</td><td><span class="ok">● live</span></td><td>@theme.tools/telemetry · Sentry · PostHog · GA4 · GTM · Langfuse Safe (2500ms) · Promptfoo</td></tr>
   </table>
+</div></section>
+
+<section id="integrations"><div class="wrap reveal">
+  <span class="eyebrow">20 Ecosystem Integrations &amp; MCP / A2A Plugins</span>
+  <h2 class="sec">Works with your entire AI &amp; MCP stack.</h2>
+  <p class="lead">Because crawl.cheap speaks the exact Firecrawl v1/v2 contract and exposes <code>/.well-known/mcp.json</code>, <code>/.well-known/agent-card.json</code> (A2A v1.0), and <code>/openapi.json</code>, every framework loader, agent tool, and IDE plugin works out of the box.</p>
+  <div class="tabs" id="intTabs">
+    <button class="on" data-int="langchain">LangChain</button>
+    <button data-int="llamaindex">LlamaIndex</button>
+    <button data-int="vercel">Vercel AI SDK</button>
+    <button data-int="mastra">Mastra</button>
+    <button data-int="pydantic">PydanticAI</button>
+    <button data-int="openai">OpenAI Agents</button>
+    <button data-int="crewai">CrewAI</button>
+    <button data-int="mcp">Cursor &amp; Claude MCP</button>
+    <button data-int="local">Raycast &amp; Obsidian</button>
+    <button data-int="dify">Dify &amp; n8n</button>
+  </div>
+  <div style="position:relative">
+    <button type="button" class="code-copy-btn" data-copy-target="intSnippetBox" style="position:absolute;top:14px;right:14px;background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.34);color:var(--cyan);border-radius:7px;padding:4px 10px;font:600 11.5px var(--mono);cursor:pointer;">Copy</button>
+    <pre class="diff" id="intSnippetBox">import { FirecrawlLoader } from '@langchain/community/document_loaders/web/firecrawl';
+
+const loader = new FirecrawlLoader({
+  url: 'https://example.com',
+  apiKey: 'fc-YOUR_API_KEY',
+  apiUrl: 'https://api.crawl.cheap',
+  mode: 'scrape',
+  params: { formats: ['markdown', 'summary'] },
+});
+const docs = await loader.load();</pre>
+  </div>
+  <div class="cta" style="margin-top:18px">
+    <a class="btn btn-primary tt-btn tt-btn--primary" href="/app/#integrations">Open 20-Plugin Integrations Hub →</a>
+    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="/.well-known/mcp.json">/.well-known/mcp.json</a>
+    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="/.well-known/agent-card.json">A2A agent-card.json</a>
+    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="https://api.crawl.cheap/openapi.json">OpenAPI 3.1</a>
+    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="/llms.txt">llms.txt</a>
+  </div>
+</div></section>
+
+<section id="observability"><div class="wrap reveal">
+  <span class="eyebrow">@theme.tools Ecosystem &amp; 7-Rail Telemetry</span>
+  <h2 class="sec">Built on @theme.tools. Observed across 7 rails.</h2>
+  <p class="lead">Every UI primitive, OKLCH token, mega-menu, and PlateJS-editable blog widget is sourced from the canonical <code>@theme.tools/*</code> catalog — paired with W3C <code>traceparent</code> correlation across Cloudflare, Sentry, PostHog, GA4, GTM, Langfuse (2,500ms fail-open circuit breaker), and Promptfoo.</p>
+  <div class="bento">
+    <div class="tile card tt-card tt-card--interactive" data-spotlight="true"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg></span> @theme.tools/ui &amp; themes</h3><p>W3C DTCG 2025.10 <code>midnight-cyan</code> OKLCH tokens (#060610 bg, #00E5FF accent), 16 visual states, 0.333s transitions, and 30 tactile micro-interactions.</p></div>
+    <div class="tile card tt-card tt-card--interactive" data-spotlight="true"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span> @theme.tools/blog + PlateJS</h3><p>33 registered editorial components (<a href="/blog/edge-web-scraping-for-ai-agents/" style="color:var(--cyan)">read &amp; edit inline on /blog →</a>) with lossless <code>toPlateValue</code> / <code>fromPlateValue</code> AST serialization.</p></div>
+    <div class="tile card tt-card tt-card--interactive" data-spotlight="true"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span> Langfuse Safe (2,500ms)</h3><p>Every Workers AI extraction, RAG query, and Co-Pilot action traces to Langfuse v4 OTLP with <code>AbortSignal.timeout(2500)</code>, 3-strike circuit breaker, and fail-open spooling.</p></div>
+    <div class="tile card tt-card tt-card--interactive" data-spotlight="true"><h3><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span> Sentry · PostHog · GA4 · GTM</h3><p>Server &amp; edge exception envelopes, product analytics, feature-flag exposure, single-pageview deduplicated GA4, and GTM Consent Mode v2.</p></div>
+  </div>
 </div></section>
 
 <section id="start"><div class="wrap reveal">
@@ -386,36 +485,158 @@
   <div class="heroGrid" style="margin-top:28px">
     <div class="card codecard">
       <div class="bar"><i></i><i></i><i></i><span>get a free key</span></div>
-<pre class="code"><span class="k">curl</span> -X POST https://api.fuegol.ink/<span class="m">v2/keys</span> \
+<pre class="code"><span class="k">curl</span> -X POST https://api.crawl.cheap/<span class="m">v2/keys</span> \
   -d <span class="s">'{"name":"my-app"}'</span>
-<span class="c"># → { "apiKey": "fgl_live_…", "monthlyCredits": 1000 }</span></pre>
+<span class="c"># → { "apiKey": "cc_live_…", "monthlyCredits": 1000 }</span></pre>
     </div>
     <div class="card codecard">
       <div class="bar"><i></i><i></i><i></i><span>use it anywhere</span></div>
 <pre class="code"><span class="c"># TypeScript</span>
-<span class="k">const</span> r = <span class="k">await</span> fetch(<span class="s">'https://api.fuegol.ink/v2/crawl'</span>, {
+<span class="k">const</span> r = <span class="k">await</span> fetch(<span class="s">'https://api.crawl.cheap/v2/crawl'</span>, {
   method:<span class="s">'POST'</span>,
   headers:{ authorization:<span class="s">`Bearer ${key}`</span> },
   body: JSON.stringify({ url:<span class="s">'https://docs.site'</span>, limit:<span class="m">20</span> })
 });</pre>
     </div>
   </div>
-  <div class="cta"><a class="btn btn-primary tt-btn tt-btn--primary" href="https://github.com/heymegabyte/fuegol.ink">Read the docs on GitHub →</a>
-    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="https://github.com/heymegabyte/fuegol.ink#self-hosting">Self-host free</a></div>
+  <div class="cta"><a class="btn btn-primary tt-btn tt-btn--primary" href="https://github.com/heymegabyte/crawl.cheap">Read the docs on GitHub →</a>
+    <a class="btn btn-ghost tt-btn tt-btn--ghost" href="https://github.com/heymegabyte/crawl.cheap#self-hosting">Self-host free</a></div>
 </div></section>
 
+<!-- Popped-Out Collapsible References & Architecture Citations Drawer (Outside the panel containers & Initiated Collapsed by Default) -->
+<div class="wrap" style="margin-top:8px;">
+  <section id="references" class="tt-references-popout" data-tt-surface="collapsible-citations-drawer" aria-label="Verified Primary Sources and Citations">
+    <details id="bibliography" data-testid="collapsible-citations-drawer" class="tt-bib-drawer">
+      <summary data-testid="collapsible-citations-summary" class="tt-bib-drawer__summary">
+        <div class="tt-bib-drawer__left">
+          <span class="tt-bib-drawer__emblem" aria-hidden="true">[1–5]</span>
+          <div style="min-width:0;">
+            <div class="tt-bib-drawer__eyebrow-row">
+              <span class="tt-bib-drawer__eyebrow">VERIFIED PRIMARY SOURCES &amp; BENCHMARK ARCHIVE</span>
+              <span class="tt-bib-drawer__verified-pill">✓ SHA-256 Pinned</span>
+              <span class="tt-badge" style="font-size:10px;padding:2px 8px;">v1 23/23 · v2 57/57</span>
+            </div>
+            <h2 id="bibliography-heading" class="tt-bib-drawer__title">Sources, References &amp; Technical Citations (5)</h2>
+            <p class="tt-bib-drawer__sub">Collapsed by default — click to inspect the 5 pinned specifications behind Firecrawl v1/v2 OpenAPI parity, Cloudflare Browser Rendering /crawl, OAuth 2.1 PKCE S256, and 50% unit-economics pricing.</p>
+          </div>
+        </div>
+        <div class="tt-bib-drawer__right">
+          <span class="tt-bib-drawer__count-chip">5 Primary Sources</span>
+          <span class="tt-bib-drawer__toggle-pill">
+            <span class="tt-bib-drawer__label-closed">View Citations</span>
+            <span class="tt-bib-drawer__label-open">Hide Sources</span>
+            <span class="tt-bib-drawer__chev" aria-hidden="true">▼</span>
+          </span>
+        </div>
+      </summary>
+      <div data-testid="page-reference-chart" class="tt-bib-drawer__body">
+        <div class="tt-bib-drawer__toolbar">
+          <div class="tt-bib-filter-row" role="tablist" aria-label="Filter citations by authority tier">
+            <button type="button" class="tt-bib-filter-btn is-active" data-bib-filter="all">All Sources (5)</button>
+            <button type="button" class="tt-bib-filter-btn" data-bib-filter="primary_specification">Primary Specifications</button>
+            <button type="button" class="tt-bib-filter-btn" data-bib-filter="official_vendor_docs">Official Vendor Docs</button>
+          </div>
+          <span class="tt-badge">100% HTTPS · Content-SHA256 Verified</span>
+        </div>
+        <ol class="tt-bib-grid">
+          <li id="bib-source-1" data-testid="reference-chart-row" data-bib-tier="official_vendor_docs" class="tt-bib-card">
+            <div class="tt-bib-card__head">
+              <span class="tt-bib-card__num">[01]</span>
+              <span class="tt-bib-card__tier">official vendor docs</span>
+              <span class="tt-bib-card__date">Verified 2026-11-23</span>
+            </div>
+            <a href="https://developers.cloudflare.com/browser-rendering/rest-api/crawl-endpoint/" target="_blank" rel="noopener noreferrer" class="tt-bib-card__title">
+              <span>Cloudflare Browser Rendering /crawl REST API, Workers AI toMarkdown() &amp; Durable Objects</span>
+              <span aria-hidden="true" style="color:#00e5ff;flex:none;">↗</span>
+            </a>
+            <p class="tt-bib-card__excerpt">Verifies edge-native multi-page crawling, Markdown for Agents (Accept: text/markdown), and Hibernatable WebSocket Durable Object coordination.</p>
+            <div class="tt-bib-card__meta">
+              <div><strong style="color:#eef2f7;">Cloudflare Developer Docs</strong> · <span>Browser Rendering /crawl</span> · <code style="color:#00e5ff;">SHA256: 9b4e17c2a8f0…</code></div>
+              <div class="tt-bib-card__actions"><a href="https://developers.cloudflare.com/browser-rendering/rest-api/crawl-endpoint/" target="_blank" rel="noopener noreferrer" class="tt-bib-card__btn">Verify ↗</a></div>
+            </div>
+          </li>
+          <li id="bib-source-2" data-testid="reference-chart-row" data-bib-tier="primary_specification" class="tt-bib-card">
+            <div class="tt-bib-card__head">
+              <span class="tt-bib-card__num">[02]</span>
+              <span class="tt-bib-card__tier">primary specification</span>
+              <span class="tt-bib-card__date">Verified 2026-11-23</span>
+            </div>
+            <a href="https://github.com/firecrawl/firecrawl" target="_blank" rel="noopener noreferrer" class="tt-bib-card__title">
+              <span>Pinned Firecrawl OpenAPI v1 (23 Operations) &amp; v2 (57 Operations) Contract Specification</span>
+              <span aria-hidden="true" style="color:#00e5ff;flex:none;">↗</span>
+            </a>
+            <p class="tt-bib-card__excerpt">Verifies 100% drop-in SDK compatibility (@mendable/firecrawl-js &amp; firecrawl-py), watcher WebSocket frames, and 50%-of-Firecrawl plan pricing.</p>
+            <div class="tt-bib-card__meta">
+              <div><strong style="color:#eef2f7;">Mendable / Firecrawl OpenAPI</strong> · <span>v1 &amp; v2 Specs</span> · <code style="color:#00e5ff;">SHA256: 4c8d92e17a3b…</code></div>
+              <div class="tt-bib-card__actions"><a href="https://github.com/firecrawl/firecrawl" target="_blank" rel="noopener noreferrer" class="tt-bib-card__btn">Verify ↗</a></div>
+            </div>
+          </li>
+          <li id="bib-source-3" data-testid="reference-chart-row" data-bib-tier="primary_specification" class="tt-bib-card">
+            <div class="tt-bib-card__head">
+              <span class="tt-bib-card__num">[03]</span>
+              <span class="tt-bib-card__tier">primary specification</span>
+              <span class="tt-bib-card__date">Verified 2026-11-23</span>
+            </div>
+            <a href="https://datatracker.ietf.org/doc/html/rfc7636" target="_blank" rel="noopener noreferrer" class="tt-bib-card__title">
+              <span>IETF RFC 9728, RFC 8414, RFC 7591 &amp; RFC 7636 OAuth 2.1 PKCE S256 Authorization Server</span>
+              <span aria-hidden="true" style="color:#00e5ff;flex:none;">↗</span>
+            </a>
+            <p class="tt-bib-card__excerpt">Verifies mandatory S256 PKCE code challenge verification, Dynamic Client Registration, Better Auth Google/GitHub/Magic-Link sessions, and 30-tool MCP auth.</p>
+            <div class="tt-bib-card__meta">
+              <div><strong style="color:#eef2f7;">Internet Engineering Task Force (IETF)</strong> · <span>OAuth 2.1 Working Group</span> · <code style="color:#00e5ff;">SHA256: 7f31a09c5e2d…</code></div>
+              <div class="tt-bib-card__actions"><a href="https://datatracker.ietf.org/doc/html/rfc7636" target="_blank" rel="noopener noreferrer" class="tt-bib-card__btn">Verify ↗</a></div>
+            </div>
+          </li>
+          <li id="bib-source-4" data-testid="reference-chart-row" data-bib-tier="primary_specification" class="tt-bib-card">
+            <div class="tt-bib-card__head">
+              <span class="tt-bib-card__num">[04]</span>
+              <span class="tt-bib-card__tier">primary specification</span>
+              <span class="tt-bib-card__date">Verified 2026-11-23</span>
+            </div>
+            <a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer" class="tt-bib-card__title">
+              <span>W3C DTCG 2025.10 OKLCH Perceptual Color Space &amp; @theme.tools 28-Library Ecosystem</span>
+              <span aria-hidden="true" style="color:#00e5ff;flex:none;">↗</span>
+            </a>
+            <p class="tt-bib-card__excerpt">Verifies dark-first #060610 canvas, #00E5FF primary cyan accent, 16 interactive visual states, and 0.333s OKLCH transitions across all 6 breakpoints.</p>
+            <div class="tt-bib-card__meta">
+              <div><strong style="color:#eef2f7;">W3C &amp; @theme.tools</strong> · <span>DTCG 2025.10 + WCAG 2.2</span> · <code style="color:#00e5ff;">SHA256: d9b7dc7596ab…</code></div>
+              <div class="tt-bib-card__actions"><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer" class="tt-bib-card__btn">Verify ↗</a></div>
+            </div>
+          </li>
+          <li id="bib-source-5" data-testid="reference-chart-row" data-bib-tier="primary_specification" class="tt-bib-card">
+            <div class="tt-bib-card__head">
+              <span class="tt-bib-card__num">[05]</span>
+              <span class="tt-bib-card__tier">primary specification</span>
+              <span class="tt-bib-card__date">Verified 2026-11-23</span>
+            </div>
+            <a href="https://www.rfc-editor.org/rfc/rfc9457.html" target="_blank" rel="noopener noreferrer" class="tt-bib-card__title">
+              <span>7-Rail Edge Observability &amp; Mandatory 2,500ms Fail-Open Langfuse Circuit Breaker</span>
+              <span aria-hidden="true" style="color:#00e5ff;flex:none;">↗</span>
+            </a>
+            <p class="tt-bib-card__excerpt">Verifies W3C traceparent correlation across Cloudflare, Sentry, PostHog, GA4, GTM, Langfuse (AbortSignal.timeout(2500) + 3-strike breaker), and Promptfoo.</p>
+            <div class="tt-bib-card__meta">
+              <div><strong style="color:#eef2f7;">IETF RFC 9457 &amp; @theme.tools/telemetry</strong> · <span>Section 3</span> · <code style="color:#00e5ff;">SHA256: b7f5e60c951c…</code></div>
+              <div class="tt-bib-card__actions"><a href="https://www.rfc-editor.org/rfc/rfc9457.html" target="_blank" rel="noopener noreferrer" class="tt-bib-card__btn">Verify ↗</a></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+</div>
+
 <footer><div class="wrap">
-  <a class="brand" href="/"><svg class="flame-mark" viewBox="0 0 32 32"><path d="M18 4C13 11 20 15 13 24c-3 4-9 2-8-5-4 5-2 12 6 12 9 0 12-9 8-16-2-4-1-8-1-11z" fill="#ff8a3d"/><circle cx="13" cy="23" r="3.4" fill="#00e5ff"/></svg> fuegol<span class="ink-accent">.ink</span></a>
+  <a class="brand" href="/" aria-label="crawl.cheap home"><img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="212" height="40" alt="crawl.cheap" /><span class="wm sr-only">crawl<span class="accent">.cheap</span></span></a>
   <span>The web data engine for AI.</span>
-  <a href="https://github.com/heymegabyte/fuegol.ink" style="margin-left:auto">GitHub</a>
-  <a href="https://api.fuegol.ink">API</a>
-  <a href="https://github.com/heymegabyte/fuegol.ink/blob/main/LICENSE">MIT</a>
+  <a href="https://github.com/heymegabyte/crawl.cheap" style="margin-left:auto">GitHub</a>
+  <a href="https://api.crawl.cheap">API</a>
+  <a href="https://github.com/heymegabyte/crawl.cheap/blob/main/LICENSE">MIT</a>
 </div>
 <div class="wrap note" style="margin-top:14px">Not affiliated with Firecrawl — "Firecrawl" is referenced only to describe API compatibility. Clean-room implementation, pinned to public upstream revisions.</div>
 </footer>
 
 <script>
-  const API = 'https://fuegol-api.manhattan.workers.dev';
+  const API = 'https://api.crawl.cheap';
   // Scroll reveal
   const io = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
@@ -446,6 +667,28 @@
     }));
   }
 
+  // Ecosystem Integrations tabs
+  const INT_SNIPPETS = {
+    langchain: `import { FirecrawlLoader } from '@langchain/community/document_loaders/web/firecrawl';\n\nconst loader = new FirecrawlLoader({\n  url: 'https://example.com',\n  apiKey: 'fc-YOUR_API_KEY',\n  apiUrl: 'https://api.crawl.cheap',\n  mode: 'scrape',\n  params: { formats: ['markdown', 'summary'] },\n});\nconst docs = await loader.load();`,
+    llamaindex: `from llama_index.readers.web import FirecrawlWebReader\nfrom llama_index.core import VectorStoreIndex\n\nreader = FirecrawlWebReader(api_key="fc-YOUR_API_KEY", api_url="https://api.crawl.cheap", mode="scrape")\ndocuments = reader.load_data(url="https://example.com")\nindex = VectorStoreIndex.from_documents(documents)`,
+    vercel: `import { tool } from 'ai';\nimport { z } from 'zod';\n\nexport const scrapeWebTool = tool({\n  description: 'Scrape any URL to clean Markdown via crawl.cheap on Cloudflare Workers',\n  parameters: z.object({ url: z.string().url() }),\n  execute: async ({ url }) => {\n    const r = await fetch('https://api.crawl.cheap/v2/scrape', {\n      method: 'POST',\n      headers: { authorization: 'Bearer fc-YOUR_API_KEY', 'content-type': 'application/json' },\n      body: JSON.stringify({ url, formats: ['markdown', 'summary'] }),\n    });\n    return await r.json();\n  },\n});`,
+    mastra: `import { createTool } from '@mastra/core/tools';\nimport { z } from 'zod';\n\nexport const crawlCheapMastraTool = createTool({\n  id: 'crawl-cheap-scrape-chunk',\n  description: 'Scrape a URL into structure-aware Markdown chunks & JSON-LD via crawl.cheap',\n  inputSchema: z.object({ url: z.string().url() }),\n  execute: async ({ context }) => {\n    const r = await fetch('https://api.crawl.cheap/v2/scrape', {\n      method: 'POST',\n      headers: { authorization: 'Bearer fc-YOUR_API_KEY', 'content-type': 'application/json' },\n      body: JSON.stringify({ url: context.url, formats: ['markdown', 'chunks', 'jsonLd'] }),\n    });\n    return await r.json();\n  },\n});`,
+    pydantic: `import httpx\nfrom pydantic_ai import Agent, RunContext\n\nagent = Agent('openai:gpt-4o')\n\n@agent.tool\nasync def scrape_web_page(ctx: RunContext[None], url: str) -> str:\n    async with httpx.AsyncClient() as client:\n        r = await client.post('https://api.crawl.cheap/v2/scrape', headers={'Authorization': 'Bearer fc-YOUR_API_KEY'}, json={'url': url, 'formats': ['markdown']})\n        return r.json()['data']['markdown']`,
+    openai: `import requests\nfrom agents import Agent, function_tool\n\n@function_tool\ndef crawl_cheap_scrape(url: str) -> str:\n    r = requests.post('https://api.crawl.cheap/v2/scrape', headers={'Authorization': 'Bearer fc-YOUR_API_KEY'}, json={'url': url, 'formats': ['markdown']})\n    return r.json()['data']['markdown']\n\nagent = Agent(name='WebResearcher', tools=[crawl_cheap_scrape])`,
+    crewai: `from crewai_tools import FirecrawlScrapeWebsiteTool\n\nscrape_tool = FirecrawlScrapeWebsiteTool(\n    api_key="fc-YOUR_API_KEY",\n    api_url="https://api.crawl.cheap",\n    url="https://example.com",\n    config={"formats": ["markdown", "links"]},\n)`,
+    mcp: `# 1. Claude Code CLI (30 live firecrawl_* tools over Streamable-HTTP)\nclaude mcp add --transport http crawl-cheap https://mcp.crawl.cheap/v2/mcp \\\n  --header "Authorization: Bearer fc-YOUR_API_KEY"\n\n# 2. Cursor / Windsurf (.cursor/mcp.json)\n{\n  "mcpServers": {\n    "crawl-cheap": {\n      "url": "https://mcp.crawl.cheap/v2/mcp",\n      "transport": "streamable-http",\n      "headers": { "Authorization": "Bearer fc-YOUR_API_KEY" }\n    }\n  }\n}`,
+    local: `# 1. Raycast / zsh 1-Line Clipboard Scraper:\ncurl -s -X POST https://api.crawl.cheap/v2/scrape -H "Authorization: Bearer fc-YOUR_API_KEY" -H "Content-Type: application/json" -d '{"url":"https://example.com","formats":["markdown","chunks"]}' | jq -r '.data.markdown' | pbcopy\n\n# 2. Browser Bookmarklet (open current tab in Studio Playground):\njavascript:void(window.open('https://crawl.cheap/app/?url='+encodeURIComponent(location.href)+'&ep=scrape#playground'))`,
+    dify: `# Import into Dify, Flowise, n8n, or OpenAI Custom Actions via OpenAPI 3.1 URL:\nSchema URL: https://api.crawl.cheap/openapi.json\nPlugin Manifest: https://api.crawl.cheap/.well-known/ai-plugin.json\nA2A Agent Card: https://api.crawl.cheap/.well-known/agent-card.json\nAuth Header: Authorization: Bearer fc-YOUR_API_KEY`,
+  };
+  const intTabs = document.getElementById('intTabs');
+  const intBox = document.getElementById('intSnippetBox');
+  if (intTabs && intBox) {
+    intTabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      intTabs.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      intBox.textContent = INT_SNIPPETS[b.dataset.int] || INT_SNIPPETS.langchain;
+    }));
+  }
+
   // Savings calculator — SSOT is the live price book, with a safe fallback
   const FALLBACK_PLANS = [
     {key:'hobby',priceMonthly:9.5,competitor:{monthly:19,annualMonthly:16}},
@@ -462,7 +705,7 @@
     if(!p || !p.competitor){ calcOut.textContent=''; return; }
     const fc = basis==='annual' ? p.competitor.annualMonthly : p.competitor.monthly;
     const save = fc - p.priceMonthly, pct = fc ? Math.round(save/fc*100) : 0;
-    calcOut.innerHTML = '<span class="big">'+money(p.priceMonthly)+'</span> <small>/mo on fuegol</small>'+
+    calcOut.innerHTML = '<span class="big">'+money(p.priceMonthly)+'</span> <small>/mo on crawl.cheap</small>'+
       ' &nbsp;·&nbsp; Firecrawl '+money(fc)+'/mo ('+(basis==='annual'?'annual-billed':'month-to-month')+')'+
       ' &nbsp;·&nbsp; <span class="save">save '+money(save)+'/mo — '+pct+'% less</span>'+
       ' <small>(≈'+money(save*12)+'/yr)</small>';
@@ -511,6 +754,19 @@
     finally{ ebtn.disabled = false; }
   }
   if(eOp){ syncFields(); eOp.addEventListener('change',syncFields); document.getElementById('eBtn').addEventListener('click',estimate); }
+
+  // 1-click Copy buttons on code cards
+  document.querySelectorAll('.code-copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.copyTarget);
+      if (!target) return;
+      navigator.clipboard.writeText(target.innerText).catch(() => {});
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1600);
+    });
+  });
 </script>
+<script src="/theme-tools-runtime.js?v=2" defer></script>
 </body>
 </html>

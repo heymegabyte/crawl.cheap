@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Shared primitives for the fuegol.ink / Firecrawl-v2-compatible contract.
+ * Shared primitives for the crawl.cheap / Firecrawl-v2-compatible contract.
  * Pinned to firecrawl/firecrawl@f9f2e3d (2026-10-08); the authoritative upstream
  * source is the Zod in apps/api/src/controllers/v2/types.ts (no v2 OpenAPI exists
  * in-repo). This file has no internal imports — it is the base of the dep graph.
@@ -98,6 +98,32 @@ export const DocumentSchema = z.object({
   branding: z.unknown().optional(),
   product: z.unknown().optional(),
   menu: z.unknown().optional(),
+  audio: z.array(z.string()).optional(),
+  video: z.array(z.string()).optional(),
+  jsonLd: z.array(z.record(z.string(), z.unknown())).optional(),
+  chunks: z
+    .array(
+      z.object({
+        index: z.number().int(),
+        id: z.string(),
+        sectionPath: z.array(z.string()),
+        heading: z.string().nullable(),
+        text: z.string(),
+        approxTokens: z.number().int(),
+        charCount: z.number().int(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
+      }),
+    )
+    .optional(),
+  tokenStats: z
+    .object({
+      rawHtmlTokens: z.number().int(),
+      markdownTokens: z.number().int(),
+      savingsTokens: z.number().int(),
+      savingsPercent: z.number().int(),
+      chunkCount: z.number().int().optional(),
+    })
+    .optional(),
   pages: z.array(z.object({ pageNumber: z.number().int(), markdown: z.string() })).optional(),
   attributes: z
     .array(z.object({ selector: z.string(), attribute: z.string(), values: z.array(z.string()) }))

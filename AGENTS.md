@@ -1,6 +1,6 @@
-# AGENTS.md — fuegol.ink
+# AGENTS.md — crawl.cheap
 
-This repository (`fuegol.ink` · `https://fuegol.ink`) is part of the Sovereign 55-Repository Emdash & Paperclip (`swarml.ink`) Engineering Fleet.
+This repository (`crawl.cheap` · `https://crawl.cheap`) is part of the Sovereign 55-Repository Emdash & Paperclip (`swarml.ink`) Engineering Fleet.
 
 ## 1. Stack & `@theme.tools/*` Thin-Shell Architecture
 

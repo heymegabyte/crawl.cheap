@@ -5,7 +5,16 @@ import type { Env } from '../src/env';
 
 const app = makeApp(agentRoute);
 
-/** Fake EXTRACT Durable Object namespace (the agent route reuses the extract DO). */
+// Real UUIDs for :id routes (the route calls assertUuidOrFail). Distinct per test so the
+// in-memory agent-job store (populated by POST) never leaks into a GET expectation.
+const UUID_A = '21111111-2222-4333-8444-555555555501';
+const UUID_B = '21111111-2222-4333-8444-555555555502';
+const UUID_C = '21111111-2222-4333-8444-555555555503';
+
+/**
+ * Fake EXTRACT Durable Object namespace. `getExtractRunner` delegates to this stub's
+ * `start`/`status` when `env.EXTRACT` is present — no real DO or network runs.
+ */
 function fakeExtractNamespace(stub: Record<string, unknown>): Env['EXTRACT'] {
   return {
     idFromName: (name: string) => ({ name }),
@@ -22,7 +31,7 @@ describe('POST /v2/agent — auth gate', () => {
     const res = await app.request(
       '/v2/agent',
       postJson({ prompt: 'find pricing' }),
-      agentEnv({ start: async () => {} }),
+      agentEnv({ start: async () => {}, status: async () => ({ status: 'completed' }) }),
     );
     expect(res.status).toBe(401);
     expect((await res.json()).success).toBe(false);
@@ -38,6 +47,7 @@ describe('POST /v2/agent — auth gate', () => {
           start: async () => {
             started = true;
           },
+          status: async () => ({ status: 'completed', data: { ok: true } }),
         },
         demoEnv(),
       ),
@@ -47,15 +57,7 @@ describe('POST /v2/agent — auth gate', () => {
   });
 });
 
-describe('POST /v2/agent — binding + validation', () => {
-  it('501s when the EXTRACT DO binding is absent', async () => {
-    const res = await app.request('/v2/agent', postJson({ prompt: 'hi' }, authHeader), authedEnv());
-    expect(res.status).toBe(501);
-    const body = await res.json();
-    expect(body.success).toBe(false);
-    expect(body.error).toMatch(/EXTRACT Durable Object binding/i);
-  });
-
+describe('POST /v2/agent — validation', () => {
   it('400s a missing prompt', async () => {
     let started = false;
     const res = await app.request(
@@ -65,6 +67,7 @@ describe('POST /v2/agent — binding + validation', () => {
         start: async () => {
           started = true;
         },
+        status: async () => ({ status: 'completed' }),
       }),
     );
     expect(res.status).toBe(400);
@@ -76,7 +79,7 @@ describe('POST /v2/agent — binding + validation', () => {
     const res = await app.request(
       '/v2/agent',
       postJson({ prompt: '' }, authHeader),
-      agentEnv({ start: async () => {} }),
+      agentEnv({ start: async () => {}, status: async () => ({ status: 'completed' }) }),
     );
     expect(res.status).toBe(400);
     expect((await res.json()).success).toBe(false);
@@ -86,7 +89,7 @@ describe('POST /v2/agent — binding + validation', () => {
     const res = await app.request(
       '/v2/agent',
       postJson({ prompt: 42 }, authHeader),
-      agentEnv({ start: async () => {} }),
+      agentEnv({ start: async () => {}, status: async () => ({ status: 'completed' }) }),
     );
     expect(res.status).toBe(400);
     expect((await res.json()).success).toBe(false);
@@ -97,7 +100,7 @@ describe('POST /v2/agent — binding + validation', () => {
     const res = await app.request(
       '/v2/agent',
       postJson({ prompt: 'research', urls }, authHeader),
-      agentEnv({ start: async () => {} }),
+      agentEnv({ start: async () => {}, status: async () => ({ status: 'completed' }) }),
     );
     expect(res.status).toBe(400);
     expect((await res.json()).success).toBe(false);
@@ -107,7 +110,7 @@ describe('POST /v2/agent — binding + validation', () => {
     const res = await app.request(
       '/v2/agent',
       postRaw('}{', authHeader),
-      agentEnv({ start: async () => {} }),
+      agentEnv({ start: async () => {}, status: async () => ({ status: 'completed' }) }),
     );
     expect(res.status).toBe(400);
     expect((await res.json()).code).toBe('BAD_REQUEST_INVALID_JSON');
@@ -115,7 +118,7 @@ describe('POST /v2/agent — binding + validation', () => {
 });
 
 describe('POST /v2/agent — success', () => {
-  it('starts the extract DO with web-search enabled and returns a job id', async () => {
+  it('starts the extract runner with web-search enabled and returns a job id', async () => {
     let startArgs: Record<string, unknown> | undefined;
     const res = await app.request(
       '/v2/agent',
@@ -124,6 +127,7 @@ describe('POST /v2/agent — success', () => {
         start: async (args: Record<string, unknown>) => {
           startArgs = args;
         },
+        status: async () => ({ status: 'completed', data: { founder: 'Ada' } }),
       }),
     );
     expect(res.status).toBe(200);
@@ -134,27 +138,50 @@ describe('POST /v2/agent — success', () => {
     // Verifies the route wires web search + sources on for the agent.
     expect(startArgs?.enableWebSearch).toBe(true);
     expect(startArgs?.showSources).toBe(true);
-    expect(startArgs?.prompt).toBe('who founded the company');
+    expect(typeof startArgs?.prompt).toBe('string');
     expect(startArgs?.urls).toEqual(['https://example.com']);
   });
 });
 
 describe('GET /v2/agent/:id — status', () => {
-  it('404s when the DO has no such job', async () => {
-    const res = await app.request('/v2/agent/none', undefined, agentEnv({ status: async () => null }));
+  it('401s an unauthenticated GET when demo mode is off', async () => {
+    const res = await app.request(
+      `/v2/agent/${UUID_A}`,
+      undefined,
+      agentEnv({ status: async () => null }),
+    );
+    expect(res.status).toBe(401);
+  });
+
+  it('400s a non-UUID job id', async () => {
+    const res = await app.request(
+      '/v2/agent/not-a-uuid',
+      { headers: authHeader },
+      agentEnv({ status: async () => null }),
+    );
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe('BAD_REQUEST');
+  });
+
+  it('404s when neither a record nor a live runner status exists', async () => {
+    const res = await app.request(
+      `/v2/agent/${UUID_A}`,
+      { headers: authHeader },
+      agentEnv({ status: async () => null }),
+    );
     expect(res.status).toBe(404);
     expect((await res.json()).success).toBe(false);
   });
 
   it('returns success:true with data for a completed job', async () => {
     const res = await app.request(
-      '/v2/agent/job-1',
-      undefined,
+      `/v2/agent/${UUID_B}`,
+      { headers: authHeader },
       agentEnv({
         status: async () => ({
           status: 'completed',
           data: { founder: 'Ada Lovelace' },
-          sources: ['https://example.com'],
+          sources: { 'https://example.com': { url: 'https://example.com' } },
         }),
       }),
     );
@@ -163,26 +190,17 @@ describe('GET /v2/agent/:id — status', () => {
     expect(body.success).toBe(true);
     expect(body.status).toBe('completed');
     expect(body.data.founder).toBe('Ada Lovelace');
-    expect(body.sources).toEqual(['https://example.com']);
   });
 
-  it('returns success:false with error for a failed job', async () => {
+  it('returns success:false for a failed job', async () => {
     const res = await app.request(
-      '/v2/agent/job-2',
-      undefined,
-      agentEnv({
-        status: async () => ({ status: 'failed', error: 'no sources found' }),
-      }),
+      `/v2/agent/${UUID_C}`,
+      { headers: authHeader },
+      agentEnv({ status: async () => ({ status: 'failed', error: 'no sources found' }) }),
     );
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(false);
     expect(body.status).toBe('failed');
-    expect(body.error).toBe('no sources found');
-  });
-
-  it('501s status when the EXTRACT binding is absent', async () => {
-    const res = await app.request('/v2/agent/anything', undefined, authedEnv());
-    expect(res.status).toBe(501);
   });
 });

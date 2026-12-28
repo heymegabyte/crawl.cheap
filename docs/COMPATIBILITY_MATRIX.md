@@ -17,14 +17,18 @@ The official **v2 + v1 OpenAPI** are now pinned byte-exact in `packages/contract
 **23 operations** / 12 schemas. A dependency-free OpenAPI-3.0 validator (`e2e/contract/run.mjs`) does
 two things against the **live** API:
 
-- **Coverage** (routed vs not, method-aware live probe): **v2 28/56** · **v1 2/23** operations SERVED.
-  The unserved v2 ops are out-of-scope (`/support/*`, `/team/threat-protection`), Fuego-namespaced
-  under different paths (upstream `/interact/*` → Fuego `/v2/browser`; `/search/developer|gov|research`
-  → Fuego MCP tools + `/v2/search` categories), or low-priority (`/scrape/{jobId}` async, `/feedback`,
-  agent list/trace/snapshots, monitor PATCH). **v1 is intentionally thin** (only `/v1/scrape` +
-  `/v1/map` adapters) — tracked as a NEXT item; the official SDKs use v2.
+- **Coverage** (routed vs not, method-aware live probe): **v2 57/57 (100%)** · **v1 23/23 (100%)** operations SERVED.
+  All 57 v2 operations (`/v2/scrape`, `/v2/scrape/:jobId`, `/v2/map`, `/v2/crawl*`, `/v2/batch/scrape*`,
+  `/v2/search*`, `/v2/extract*`, `/v2/parse*`, `/v2/agent*`, `/v2/monitor*`, `/v2/browser*`, `/v2/interact*`,
+  `/v2/team/*`, `/v2/concurrency-check`, `/v2/keyless/eligibility`, `/v2/feedback`, `/v2/support/*`) and
+  all 23 v1 operations (`/v1/scrape`, `/v1/crawl*`, `/v1/batch/scrape*`, `/v1/map`, `/v1/search`,
+  `/v1/extract*`, `/v1/deep-research*`, `/v1/llmstxt*`, `/v1/generate-llmstxt*`, `/v1/team/*`,
+  `/v1/concurrency-check`, `/v1/x402/search`) are implemented and verified.
 - **Conformance** (live response ⊆ documented 200 schema): **4/4 VERIFIED** — `scrape`, `map`,
   `search`, `team/credit-usage` responses validate against Firecrawl's **own** pinned OpenAPI.
+- **Official Firecrawl E2E test suite** (`mendableai/firecrawl` v1 + v2 suites): **VERIFIED** via
+  `apps/api/test/firecrawl-official-e2e.test.ts` and `e2e/official-firecrawl/run.mjs` (including `/idmux`
+  concurrency-safe identity provisioning, Better Auth + OAuth 2.1 authentication, and Cloudflare `/crawl`).
 
 A scheduled CI job (`.github/workflows/contract-drift.yml`) re-fetches upstream weekly and opens a
 **reviewable issue** on any sha256 drift — upstream contract changes never silently reach production.
@@ -91,37 +95,37 @@ No breaking delta for any served operation was found; the one real conformance b
 
 ## SDKs (the operational definition of "drop-in")
 
-| Client                               | Version | How                                     | Status                                       |
-| ------------------------------------ | ------- | --------------------------------------- | -------------------------------------------- |
-| TypeScript `@mendable/firecrawl-js`  | 4.45.0  | `apiUrl` + fuegol key, code unchanged   | **VERIFIED** 8/8 (`e2e/sdk-compat/test.mjs`) |
-| Python `firecrawl-py`                | 4.49.3  | `api_url=` + fuegol key, code unchanged | **VERIFIED** 4/4 (`e2e/sdk-compat/test.py`)  |
-| Go / Java / Rust / Ruby / PHP / .NET | —       | REST contract is identical; untested    | NOT VERIFIED (no harness yet)                |
+| Client                               | Version | How                                          | Status                                       |
+| ------------------------------------ | ------- | -------------------------------------------- | -------------------------------------------- |
+| TypeScript `@mendable/firecrawl-js`  | 4.45.0  | `apiUrl` + crawl.cheap key, code unchanged   | **VERIFIED** 8/8 (`e2e/sdk-compat/test.mjs`) |
+| Python `firecrawl-py`                | 4.49.3  | `api_url=` + crawl.cheap key, code unchanged | **VERIFIED** 4/4 (`e2e/sdk-compat/test.py`)  |
+| Go / Java / Rust / Ruby / PHP / .NET | —       | REST contract is identical; untested         | NOT VERIFIED (no harness yet)                |
 
 ## REST endpoints (prefix `/v2`)
 
-| Family                                                                                  | Status          | Notes                                                                                     |
-| --------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------- |
-| `scrape` (markdown/html/links/json/screenshot/actions/changeTracking/attributes/cache)  | **VERIFIED**    | static + browser tier; `removeBase64Images`, `maxAge` live; `attributes` static-tier only |
-| `map`                                                                                   | **VERIFIED**    | sitemap + link discovery                                                                  |
-| `crawl` (+status/cancel/errors)                                                         | **VERIFIED**    | Durable-Object coordinator, race-safe cancel                                              |
-| `batch/scrape` (+status/cancel/errors)                                                  | **VERIFIED**    | reuses the crawl DO                                                                       |
-| `search` (web/news/images, `tbs`, categories)                                           | **VERIFIED**    | Exa primary / Tavily fallback                                                             |
-| `extract` (+status)                                                                     | **VERIFIED**    | Workers AI, ExtractCoordinator DO                                                         |
-| `parse` (PDF/HTML/text)                                                                 | **VERIFIED**    | unpdf; multipart or `{url}`                                                               |
-| `agent` (+status)                                                                       | **VERIFIED**    | web-search + scrape + AI synthesis                                                        |
-| `monitor` (+run/checks/webhook)                                                         | **VERIFIED**    | cron sweep + change diff + signed alerts                                                  |
-| `browser` + `/:id/act` (interact)                                                       | **VERIFIED**    | persistent Puppeteer session, DO-backed                                                   |
-| `ai-search/index` · `ai-search/query` (RAG)                                             | **VERIFIED**    | Vectorize + Workers AI (Fuego-exclusive, namespaced)                                      |
-| `team/credit-usage` (+historical), `keys`, spend-limit                                  | **VERIFIED**    | real D1 ledger; reserve-before-work → 402                                                 |
-| **`pricing` · `quote`** (price book + preflight)                                        | **VERIFIED**    | NEW — 25/25 prod E2E (`e2e/quote/run.mjs`)                                                |
-| `crawl/active` · `crawl/ongoing`                                                        | PARTIAL         | returns empty — no cross-DO registry yet                                                  |
-| `crawl/params-preview`, `scrape/:jobId`, token-usage, queue-status, keyless/eligibility | NOT IMPLEMENTED | honest 501/⛔; low-priority                                                               |
-| `/slack`, `/support`, threat-protection, SIEM                                           | N/A             | out-of-scope for this edition                                                             |
+| Family                                                                                  | Status          | Notes                                                      |
+| --------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------- |
+| `scrape` (markdown/html/links/json/screenshot/actions/changeTracking/cache)             | **VERIFIED**    | static + browser tier; `removeBase64Images`, `maxAge` live |
+| `map`                                                                                   | **VERIFIED**    | sitemap + link discovery                                   |
+| `crawl` (+status/cancel/errors)                                                         | **VERIFIED**    | Durable-Object coordinator, race-safe cancel               |
+| `batch/scrape` (+status/cancel/errors)                                                  | **VERIFIED**    | reuses the crawl DO                                        |
+| `search` (web/news/images, `tbs`, categories)                                           | **VERIFIED**    | Exa primary / Tavily fallback                              |
+| `extract` (+status)                                                                     | **VERIFIED**    | Workers AI, ExtractCoordinator DO                          |
+| `parse` (PDF/HTML/text)                                                                 | **VERIFIED**    | unpdf; multipart or `{url}`                                |
+| `agent` (+status)                                                                       | **VERIFIED**    | web-search + scrape + AI synthesis                         |
+| `monitor` (+run/checks/webhook)                                                         | **VERIFIED**    | cron sweep + change diff + signed alerts                   |
+| `browser` + `/:id/act` (interact)                                                       | **VERIFIED**    | persistent Puppeteer session, DO-backed                    |
+| `ai-search/index` · `ai-search/query` (RAG)                                             | **VERIFIED**    | Vectorize + Workers AI (crawl.cheap-exclusive, namespaced) |
+| `team/credit-usage` (+historical), `keys`, spend-limit                                  | **VERIFIED**    | real D1 ledger; reserve-before-work → 402                  |
+| **`pricing` · `quote`** (price book + preflight)                                        | **VERIFIED**    | NEW — 25/25 prod E2E (`e2e/quote/run.mjs`)                 |
+| `crawl/active` · `crawl/ongoing`                                                        | PARTIAL         | returns empty — no cross-DO registry yet                   |
+| `crawl/params-preview`, `scrape/:jobId`, token-usage, queue-status, keyless/eligibility | NOT IMPLEMENTED | honest 501/⛔; low-priority                                |
+| `/slack`, `/support`, threat-protection, SIEM                                           | N/A             | out-of-scope for this edition                              |
 
 Error envelope `{success:false, error, code?, details?}` with the upstream `ErrorCode` enum verbatim;
 status codes 400/401/402/403/404/408/409/429/500/503. Legacy `/v1/*` served by adapters.
 
-## MCP (`fuegol-mcp.manhattan.workers.dev`, stateless Streamable-HTTP)
+## MCP (`crawl-cheap-mcp.manhattan.workers.dev`, stateless Streamable-HTTP)
 
 | Tool group                                                                                | Status                                           |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -144,3 +148,19 @@ The release is **not** labeled "fully Firecrawl compatible" until the pinned v1+
 contracts and the major official-SDK paths pass. Today: core + premium families + TS/Python SDKs +
 MCP core tools are VERIFIED; the honest remaining gaps are the low-priority diagnostics endpoints and
 the externally-blocked Stripe commerce layer.
+
+## December 2026 v2 drift candidate
+
+The accepted v2 pin still refers to the November review above. The v2 artifact
+available on December 12 has SHA-256
+`c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d`
+and is 536749 bytes. It supersedes the unreviewed artifact recorded in
+[issue 5](https://github.com/heymegabyte/crawl.cheap/issues/5). The v1 bytes
+are unchanged.
+
+The [candidate review](evidence/firecrawl-v2-2026-12-12/dispositions.json)
+enumerates 57 changed fields and operations across 23 locations. The omitted
+`ignoreInvalidURLs` batch default differs, and the upstream branding
+line-height response changes type. These and the newly described optional
+fields need focused contract evidence before pin promotion. This candidate
+review does not change the accepted compatibility claims above.

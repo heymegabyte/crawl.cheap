@@ -6,7 +6,7 @@ settings:
 
 overrides:
   '@theme.tools/scheduling': file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz
-  '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
+  '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
 
 importers:
 
@@ -27,18 +27,18 @@ importers:
       '@cloudflare/puppeteer':
         specifier: ^1.4.0
         version: 1.4.0(supports-color@10.2.2)
-      '@fuegol/contracts':
+      '@crawlcheap/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@fuegol/engine':
+      '@crawlcheap/engine':
         specifier: workspace:*
         version: link:../../packages/engine
       '@sentry/cloudflare':
         specifier: ^11.5.0
         version: 11.5.0(@cloudflare/workers-types@4.20260702.1)(wrangler@4.148.0(@cloudflare/workers-types@4.20260702.1)(@types/node@26.6.4))
       '@theme-tools/shared-utils':
-        specifier: file:../../vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
-        version: file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
+        specifier: file:../../vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
+        version: file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
       '@theme.tools/billing':
         specifier: file:../../vendor/theme-tools/theme.tools-billing-1.0.1.tgz
         version: file:vendor/theme-tools/theme.tools-billing-1.0.1.tgz(react@19.3.1)
@@ -70,10 +70,10 @@ importers:
 
   apps/mcp:
     dependencies:
-      '@fuegol/contracts':
+      '@crawlcheap/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@fuegol/engine':
+      '@crawlcheap/engine':
         specifier: workspace:*
         version: link:../../packages/engine
       '@sentry/cloudflare':
@@ -104,6 +104,9 @@ importers:
       '@theme-tools/ui':
         specifier: file:vendor/theme-tools/theme-tools-ui-1.0.74.tgz
         version: file:apps/web/vendor/theme-tools/theme-tools-ui-1.0.74.tgz(react@19.3.1)(zod@4.6.7)
+      '@theme.tools/seo-geo':
+        specifier: file:vendor/theme-tools/theme.tools-seo-geo-1.0.3.tgz
+        version: file:apps/web/vendor/theme-tools/theme.tools-seo-geo-1.0.3.tgz
     devDependencies:
       wrangler:
         specifier: ^4
@@ -129,9 +132,12 @@ importers:
       '@cloudflare/puppeteer':
         specifier: ^1.4.0
         version: 1.4.0(supports-color@10.2.2)
-      '@fuegol/contracts':
+      '@crawlcheap/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@theme.tools/telemetry':
+        specifier: file:../../vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz
+        version: file:vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz(@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz)
       node-html-parser:
         specifier: ^6.1.13
         version: 6.1.13
@@ -881,9 +887,9 @@ packages:
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
 
-  '@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz':
-    resolution: {integrity: sha512-o2zpqKhdGIUX8ssz667eLDRaq1uXStDXQ2jIPG0plvapiNJLPnN14fnyOAmXDZ5NgkNbuamrfzEtXjkqXNmsiA==, tarball: file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz}
-    version: 1.0.21
+  '@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz':
+    resolution: {integrity: sha512-3ZpeGTNKETh0htRdm2Q9gFou+bGYWP63n/8BeOV/y5ZnSaLlQnCe0GYosU9q7H6Hms5quuqhKicRU29aR6Ag1Q==, tarball: file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz}
+    version: 1.0.24
 
   '@theme-tools/ui@file:apps/web/vendor/theme-tools/theme-tools-ui-1.0.74.tgz':
     resolution: {integrity: sha512-homGS4aCJS9y307doV2lQAdQLnR9o0QnYo0MzfSgI52OIhvgwoeNl93xhb3YcK4NuR8dG2UZeTBcU7A0IjQ8Hg==, tarball: file:apps/web/vendor/theme-tools/theme-tools-ui-1.0.74.tgz}
@@ -922,6 +928,16 @@ packages:
   '@theme.tools/scheduling@file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz':
     resolution: {integrity: sha512-vB/TO0PHImq9vDHjJuDoDZnznnkSgpsy6m1ZHxpt/X+nn/YU9XeqH0N6SmoWbHKXnOVl3BJxyMsl0wJ/1rISIA==, tarball: file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz}
     version: 1.0.1
+
+  '@theme.tools/seo-geo@file:apps/web/vendor/theme-tools/theme.tools-seo-geo-1.0.3.tgz':
+    resolution: {integrity: sha512-aue0cFuSDTSo6hqS2IETGeVyOiVa0+KOl1i8/dz6dPJV40bvB1+zl5cPFafU9h/H+UsrtwqcCu3WS05I4JaWfQ==, tarball: file:apps/web/vendor/theme-tools/theme.tools-seo-geo-1.0.3.tgz}
+    version: 1.0.3
+
+  '@theme.tools/telemetry@file:vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz':
+    resolution: {integrity: sha512-h3hndHihjLfE+9QhczcS0pXpkjVuhw0swI3ljsNiQrOFqSh5J5w9wI6nyE7I2z58mr8Snh+jx2kNDuWCTNWTBA==, tarball: file:vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz}
+    version: 1.1.11
+    peerDependencies:
+      '@theme-tools/shared-utils': 1.0.24
 
   '@tootallnate/quickjs-emscripten@0.23.0':
     resolution: {integrity: sha512-C5Mc6rdnsaJDjO3UpGW/CQTHtCKaYlScZTly4JIu97Jxo/odCiH0ITnDXSJPTOrEKk/ycSZ0AOgTmkDtkOsvIA==}
@@ -2237,28 +2253,36 @@ snapshots:
 
   '@speed-highlight/core@1.2.24': {}
 
-  '@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz':
+  '@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz':
     dependencies:
       zod: 4.6.7
 
   '@theme-tools/ui@file:apps/web/vendor/theme-tools/theme-tools-ui-1.0.74.tgz(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
+      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
       zod: 4.6.7
     optionalDependencies:
       react: 19.3.1
 
   '@theme.tools/billing@file:vendor/theme-tools/theme.tools-billing-1.0.1.tgz(react@19.3.1)':
     dependencies:
-      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
+      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
       '@theme.tools/scheduling': file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz
       react: 19.3.1
       zod: 4.6.7
 
   '@theme.tools/scheduling@file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz':
     dependencies:
-      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.21.tgz
+      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
       zod: 4.6.7
+
+  '@theme.tools/seo-geo@file:apps/web/vendor/theme-tools/theme.tools-seo-geo-1.0.3.tgz':
+    dependencies:
+      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
+
+  '@theme.tools/telemetry@file:vendor/theme-tools/theme.tools-telemetry-1.1.11.tgz(@theme-tools/shared-utils@file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz)':
+    dependencies:
+      '@theme-tools/shared-utils': file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz
 
   '@tootallnate/quickjs-emscripten@0.23.0': {}
 

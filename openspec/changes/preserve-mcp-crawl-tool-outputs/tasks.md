@@ -1,0 +1,5 @@
+- [x] Compare the authenticated Firecrawl scrape and map output shapes.
+- [x] Preserve available scrape fields, map links, crawl pages and pagination in structured MCP output.
+- [x] Keep readable output and report non-success crawl status as a tool error.
+- [x] Pass the local API regression suite and API/MCP type checks.
+- [ ] Deploy only after production authorization and verify the saved Primary mapping and live outputs.

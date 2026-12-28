@@ -37,7 +37,7 @@ let inconclusive = false;
 async function retrieve(v, meta) {
   if (FIXTURE_FAIL.has(v)) throw new Error('fixture: forced fetch failure');
   if (FIXTURE_DIR) return Buffer.from(fs.readFileSync(path.join(FIXTURE_DIR, `${v}.json`)));
-  const r = await fetch(meta.sourceUrl, { headers: { 'user-agent': 'fuegol-drift/1.0' } });
+  const r = await fetch(meta.sourceUrl, { headers: { 'user-agent': 'crawl-cheap-drift/1.0' } });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return Buffer.from(await r.arrayBuffer());
 }

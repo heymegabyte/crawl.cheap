@@ -1,4 +1,4 @@
-# fuegol.ink (fuegol.ink)
+# crawl.cheap (crawl.cheap)
 
 > Sovereign Cloudflare-native web property & application powered by the 28 canonical `@theme.tools/*` libraries, Paperclip (`swarml.ink`), OpenClaw (`openclaw.swarml.ink`), and VoiceKit (`$17,000` startup credits voice/audio platform).
 
@@ -11,6 +11,6 @@
 
 ## Key Endpoints & Resources
 
-- [Homepage](https://fuegol.ink/)
-- [Security Policy](https://fuegol.ink/.well-known/security.txt)
-- [Robots Policy](https://fuegol.ink/robots.txt)
+- [Homepage](https://crawl.cheap/)
+- [Security Policy](https://crawl.cheap/.well-known/security.txt)
+- [Robots Policy](https://crawl.cheap/robots.txt)

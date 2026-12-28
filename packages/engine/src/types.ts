@@ -3,6 +3,8 @@
 export interface BrowserQuickAction {
   /** env.BROWSER.quickAction("markdown"|"json"|"scrape"|..., body) */
   quickAction(action: string, body: Record<string, unknown>): Promise<Response>;
+  /** Optional native Browser Rendering /crawl binding method. */
+  crawl?(body: Record<string, unknown>): Promise<Response>;
 }
 
 export interface WorkersAiBinding {
@@ -11,6 +13,10 @@ export interface WorkersAiBinding {
     inputs: Record<string, unknown>,
     options?: Record<string, unknown>,
   ): Promise<unknown>;
+  /** Cloudflare Workers AI native document-to-Markdown conversion utility. */
+  toMarkdown?(
+    files: Array<{ name: string; blob: Blob }>,
+  ): Promise<Array<{ name: string; format: string; tokens?: number; data: string }>>;
 }
 
 export interface EngineEnv {
@@ -30,6 +36,19 @@ export interface EngineEnv {
   SEARCH_PROVIDER?: string;
   EXA_API_KEY?: string;
   TAVILY_API_KEY?: string;
+  /** @theme.tools/telemetry 7-Rail Observability & Langfuse Safe (2500ms) credentials. */
+  LANGFUSE_PUBLIC_KEY?: string;
+  LANGFUSE_SECRET_KEY?: string;
+  LANGFUSE_HOST?: string;
+  LANGFUSE_BASEURL?: string;
+  POSTHOG_API_KEY?: string;
+  POSTHOG_HOST?: string;
+  GA_MEASUREMENT_ID?: string;
+  GA_API_SECRET?: string;
+  GTM_CONTAINER_ID?: string;
+  SENTRY_DSN?: string;
+  SENTRY_ENVIRONMENT?: string;
+  SENTRY_RELEASE?: string;
 }
 
 export interface ScrapeContext {

@@ -1,9 +1,9 @@
-# OpenSpec Project Specification — fuegol.ink
+# OpenSpec Project Specification — crawl.cheap
 
 ## 1. Overview & Domain
 
-- **Repository**: `heymegabyte/fuegol.ink`
-- **Primary Domain**: `https://fuegol.ink`
+- **Repository**: `heymegabyte/crawl.cheap`
+- **Primary Domain**: `https://crawl.cheap`
 - **Control Plane**: Paperclip (`https://swarml.ink`) + OpenClaw (`https://openclaw.swarml.ink`)
 
 ## 2. Canonical `@theme.tools/*` Capability Bindings

@@ -1,4 +1,4 @@
-# OpenSpec Tasks — Streamlined `@theme.tools` 28-Library Thin-Shell (`fuegol.ink`)
+# OpenSpec Tasks — Streamlined `@theme.tools` 28-Library Thin-Shell (`crawl.cheap`)
 
 - [x] 1. Upgrade `theme.tools.json` to `schemaVersion: 2` with archetype classification and 28-library bindings.
 - [x] 2. Provision self-verifying `src/theme-tools-thin-shell.ts` embedding all `25` discovered screens, components, sections, and routes.

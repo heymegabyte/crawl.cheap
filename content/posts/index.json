@@ -2,10 +2,13 @@
   "schemaVersion": 1,
   "packageContract": "@theme.tools/blog",
   "editorContract": "@theme.tools/blog/editor",
-  "repository": "fuegol.ink",
-  "domain": "fuegol.ink",
-  "updatedAt": "2026-11-19T01:58:55.538Z",
+  "repository": "crawl.cheap",
+  "domain": "crawl.cheap",
+  "updatedAt": "2026-11-23T06:01:22.310Z",
   "files": [
-    "content/posts/fuegol-ink-architecture.json"
+    "content/posts/edge-web-scraping-for-ai-agents.json",
+    "content/posts/cloudflare-browser-rendering-crawl-and-durable-objects.json",
+    "content/posts/oauth-2-1-pkce-and-30-tool-mcp-servers-on-cloudflare-workers.json",
+    "content/posts/multimodal-document-parsing-and-autonomous-browser-copilots.json"
   ]
 }
