@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "packageContract": "@theme.tools/blog",
+  "editorContract": "@theme.tools/blog/editor",
+  "repository": "fuegol.ink",
+  "domain": "fuegol.ink",
+  "updatedAt": "2026-11-19T01:58:55.538Z",
+  "files": [
+    "content/posts/fuegol-ink-architecture.json"
+  ]
+}

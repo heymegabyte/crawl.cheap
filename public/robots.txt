@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /webhook/
+Disallow: /mcp/
+
+Sitemap: https://fuegol.ink/sitemap.xml
+# GEO / LLM Discovery: https://fuegol.ink/llms.txt
