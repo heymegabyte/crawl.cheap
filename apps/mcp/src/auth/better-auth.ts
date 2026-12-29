@@ -20,8 +20,11 @@
  * is simply absent (never a hard dependency). email+password is enabled so an
  * automated test (and a real user) can sign in without any third-party provider.
  */
-import { betterAuth } from 'better-auth/minimal';
+// Full `better-auth` entry (NOT `better-auth/minimal`): the minimal build omits the plugin router,
+// so the magicLink plugin's `/api/mcp-auth/sign-in/magic-link` endpoint never mounts under it.
+import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { magicLink } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { authSchema } from './schema';
 import type { Env } from '../env';
@@ -30,7 +33,10 @@ import type { Env } from '../env';
 export const BETTER_AUTH_BASE_PATH = '/api/mcp-auth' as const;
 
 /** The canonical production origin Better Auth signs sessions for (the OAuth issuer). */
-const BASE_URL = 'https://crawl.cheap' as const;
+// The worker runs at mcp.crawl.cheap (its own custom domain — the OAuth issuer/resource too), NOT the
+// apex. Better Auth must sign sessions + build social-callback + magic-link URLs for THIS host so they
+// route back to the worker (the apex only forwards /mcp, not /api/mcp-auth).
+const BASE_URL = 'https://mcp.crawl.cheap' as const;
 
 /**
  * Build the Better Auth instance for a request's env. Cheap to construct per
@@ -48,6 +54,31 @@ export function createAuth(env: Env) {
     env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
       ? { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } }
       : {};
+  // Magic-link e-mail sign-in — wired only when a Resend key is present (same OPTIONAL pattern as the
+  // social providers). Delivery uses the estate-verified `megabyte.space` Resend domain; the plugin
+  // auto-mounts `/api/mcp-auth/sign-in/magic-link` + `/api/mcp-auth/magic-link/verify`.
+  const resendApiKey = env.RESEND_API_KEY;
+  const plugins = resendApiKey
+    ? [
+        magicLink({
+          sendMagicLink: async ({ email, url }) => {
+            await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: {
+                authorization: `Bearer ${resendApiKey}`,
+                'content-type': 'application/json',
+              },
+              body: JSON.stringify({
+                from: 'crawl.cheap <noreply@megabyte.space>',
+                to: email,
+                subject: 'Your crawl.cheap sign-in link',
+                html: `<p>Click to sign in to crawl.cheap:</p><p><a href="${url}">Sign in to crawl.cheap</a></p><p>This link expires shortly. If you didn't request it, you can ignore this email.</p>`,
+              }),
+            });
+          },
+        }),
+      ]
+    : [];
   return betterAuth({
     appName: 'crawl.cheap',
     baseURL: BASE_URL,
@@ -59,6 +90,7 @@ export function createAuth(env: Env) {
     // email + password, no third-party provider required.
     emailAndPassword: { enabled: true },
     socialProviders: { ...google, ...github },
+    plugins,
     session: { expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     advanced: { database: { generateId: () => crypto.randomUUID() } },
   });

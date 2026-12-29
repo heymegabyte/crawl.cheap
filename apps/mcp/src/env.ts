@@ -46,6 +46,9 @@ export interface Env {
   /** Optional GitHub sign-in for the Better Auth MCP login. */
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
+  /** Optional magic-link e-mail sign-in via Resend (sends from the verified `megabyte.space` domain).
+   *  Wired only when set; activates the `magicLink` plugin + `/api/mcp-auth/sign-in/magic-link`. */
+  RESEND_API_KEY?: string;
 }
 
 export const DEFAULT_API_BASE = 'https://crawl-cheap-api.manhattan.workers.dev';
