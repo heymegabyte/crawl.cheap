@@ -2,20 +2,14 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
-onlyBuiltDependencies:
-  - esbuild
-  - workerd
-  - '@cloudflare/workerd-darwin-arm64'
-  - '@cloudflare/workerd-darwin-64'
-
-# Explicitly NOT built (a transitive optional dep of @cloudflare/puppeteer we don't use;
-# its native build needs cairo/pango which aren't on CI runners). Listing it here resolves
-# the pnpm 11 ERR_PNPM_IGNORED_BUILDS error without attempting the (failing) build.
-ignoredBuiltDependencies:
-  - canvas
-
+# Keep the SDK and test runner native helpers. The optional Puppeteer canvas
+# dependency needs cairo and pango, neither of which is used by these Workers.
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
+  workerd: true
+  '@cloudflare/workerd-darwin-arm64': true
+  '@cloudflare/workerd-darwin-64': true
+  canvas: false
 
 overrides:
   '@theme.tools/scheduling': 'file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz'

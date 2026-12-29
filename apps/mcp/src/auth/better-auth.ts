@@ -22,7 +22,7 @@
  */
 // Full `better-auth` entry (NOT `better-auth/minimal`): the minimal build omits the plugin router,
 // so the magicLink plugin's `/api/mcp-auth/sign-in/magic-link` endpoint never mounts under it.
-import { betterAuth } from 'better-auth';
+import { betterAuth, type Auth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { magicLink } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
@@ -43,7 +43,9 @@ const BASE_URL = 'https://mcp.crawl.cheap' as const;
  * request (no network/IO at construction). Returns the better-auth instance,
  * which exposes `.handler(request)` (the HTTP handler) and `.api.getSession(...)`.
  */
-export function createAuth(env: Env) {
+export function createAuth(
+  env: Env,
+): Pick<Auth, 'handler'> & { api: Pick<Auth['api'], 'getSession'> } {
   const secret = env.BETTER_AUTH_SECRET ?? '';
   const db = drizzle(env.DB as D1Database, { schema: authSchema });
   const google =
