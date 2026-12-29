@@ -9,7 +9,7 @@ import {
 import type { Env } from './env';
 import { listTools, TOOLS, toolError, type ToolProfile } from './tools';
 import { mcpAuthRoutes } from './routes/mcp-auth-login';
-import { mountAuthedMcp } from './routes/authed-mcp';
+import { mountAuthedAsMetadata, mountAuthedMcp } from './routes/authed-mcp';
 
 const sentryOptions = (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 });
 
@@ -275,6 +275,15 @@ app.get('/.well-known/oauth-protected-resource', (c) => {
     resource_name: 'crawl.cheap Remote MCP Server (Firecrawl-compatible)',
   });
 });
+
+// AUTHED ASM override (ADDITIVE): registered BEFORE the keyless ASM handler below so
+// Hono's first-match serves the AUTHED self-AS metadata (mcp.crawl.cheap endpoints) at
+// the bare `/.well-known/oauth-authorization-server` — the second hop of the authed OAuth
+// 2.1 discovery chain. The keyless MCP is fully open (never challenges) and resolves its
+// own AS at api.crawl.cheap via its PRM, so this does not affect the keyless flow. The
+// keyless ASM handler below remains as a fallback for envs where the authed sub-app can't
+// build (no DB) — but in the mounted worker the authed override wins.
+mountAuthedAsMetadata(app);
 
 app.get('/.well-known/oauth-authorization-server', (c) => {
   const issuer = (c.env.API_BASE || 'https://api.crawl.cheap').replace(/\/+$/, '');

@@ -85,8 +85,8 @@ importers:
         specifier: file:../../vendor/theme-tools/theme.tools-auth-1.0.13.tgz
         version: file:vendor/theme-tools/theme.tools-auth-1.0.13.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))
       '@theme.tools/mcp-auth':
-        specifier: file:../../vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz
-        version: file:vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(hono@4.13.13)(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))
+        specifier: file:../../vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz
+        version: file:vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(hono@4.13.13)(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))
       '@theme.tools/mcp-worker':
         specifier: file:../../vendor/theme-tools/theme.tools-mcp-worker-0.2.2.tgz
         version: file:vendor/theme-tools/theme.tools-mcp-worker-0.2.2.tgz(hono@4.13.13)
@@ -1048,9 +1048,9 @@ packages:
     peerDependencies:
       react: ^19.0.0
 
-  '@theme.tools/mcp-auth@file:vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz':
-    resolution: {integrity: sha512-XPFpsWTU7UMzEzQYFo302+045vzXtrsq9B1+USVqjAC1/URJv328zIglufsFCYH8P0gQ32+g9jmcFDKte3371A==, tarball: file:vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz}
-    version: 0.1.0
+  '@theme.tools/mcp-auth@file:vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz':
+    resolution: {integrity: sha512-2SfX2J0wZbNDoj8GiajEZBS/SrJTrMjgHp54DOgQ1I66irSbIaR9P7rpPV8GqpSVZpcqmHQlOh3ZpG6maI9lZA==, tarball: file:vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz}
+    version: 0.1.1
     peerDependencies:
       hono: '>=4'
 
@@ -2684,7 +2684,7 @@ snapshots:
       react: 19.3.1
       zod: 4.6.7
 
-  '@theme.tools/mcp-auth@file:vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(hono@4.13.13)(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))':
+  '@theme.tools/mcp-auth@file:vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(hono@4.13.13)(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))':
     dependencies:
       '@theme.tools/auth': file:vendor/theme-tools/theme.tools-auth-1.0.13.tgz(@opentelemetry/api@1.9.1)(drizzle-orm@0.45.4(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.1)(kysely@0.29.10))(react@19.3.1)(vitest@2.1.9(@types/node@26.6.4)(supports-color@10.2.2))
       hono: 4.13.13

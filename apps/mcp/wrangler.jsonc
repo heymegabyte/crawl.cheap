@@ -20,14 +20,14 @@
   // (`auth_*`) + the @theme.tools/mcp-auth OAuth 2.1 AS store (`oauth_*`). Isolated from
   // the API Worker's `crawl-cheap` DB (which uses a different bespoke multi-tenant auth
   // schema), so the keyless MCP + the API's own auth are untouched. The migration lives
-  // in ./migrations (0001_better_auth.sql). NOTE: replace the placeholder database_id below
-  // after running `npx wrangler d1 create crawl-cheap-auth` (see REPORT). Local dev + the
-  // integration test create the local SQLite from the binding name — no remote id needed.
+  // in ./migrations (0001_better_auth.sql). Created 2026-12-29 via `wrangler d1 create
+  // crawl-cheap-auth` (region ENAM). Apply the migration remotely before first deploy:
+  // `npx wrangler d1 migrations apply crawl-cheap-auth --remote` (see REPORT).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "crawl-cheap-auth",
-      "database_id": "REPLACE_AFTER_wrangler_d1_create",
+      "database_id": "0b4beb51-4a85-4143-9e5b-2d80b7e669c1",
       "migrations_dir": "migrations",
     },
   ],

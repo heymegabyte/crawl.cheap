@@ -45,14 +45,24 @@ import type { Env } from '../env';
 
 /**
  * Canonical public identity of the authed surface. Per the estate convention these
- * are the apex `crawl.cheap` URLs (matching the keyless worker's advertised
- * `serverInfo` + the pdf.kitchen reference). The crawl-cheap-mcp Worker runs at
- * `mcp.crawl.cheap`; for these apex URLs to resolve in production the apex Worker
- * (`apps/web/worker.mjs`) must forward the authed paths below to this Worker — a
- * one-line route addition tracked in the build REPORT.
+ * are the `mcp.crawl.cheap` URLs — the host this Worker (`crawl-cheap-mcp`) serves
+ * DIRECTLY (its custom domain `mcp.crawl.cheap`). Using the Worker's own host means
+ * the OAuth AS metadata, `/authorize`, `/token`, `/register`, `/revoke`, and the
+ * authed PRM are all served by THIS Worker — no dependency on the apex web Worker
+ * (`apps/web/worker.mjs`) forwarding authed paths. The apex `crawl.cheap/mcp`
+ * forwarder (keyless only) is unaffected.
  */
-const ISSUER = 'https://crawl.cheap' as const;
-const RESOURCE = 'https://crawl.cheap/api/mcp' as const;
+const ISSUER = 'https://mcp.crawl.cheap' as const;
+const RESOURCE = 'https://mcp.crawl.cheap/api/mcp' as const;
+
+/**
+ * The URL of the AUTHED resource's Protected-Resource-Metadata. Served by this
+ * Worker at `/.well-known/oauth-protected-resource/mcp` (via `createMcpOAuthRoutes`,
+ * see AUTHED_PATHS). Passed to `withMcpAuth` so the 401 `WWW-Authenticate` challenge
+ * points MCP clients HERE — NOT at the bare `${ISSUER}/.well-known/oauth-protected-resource`,
+ * which the keyless worker already owns (advertising the external api.crawl.cheap AS).
+ */
+const RESOURCE_METADATA_URL = 'https://mcp.crawl.cheap/.well-known/oauth-protected-resource/mcp' as const;
 
 /** A per-request Variables map so the `withMcpAuth` guard can stash the resolved identity. */
 interface AuthedVars {
@@ -177,8 +187,20 @@ function buildAuthedApp(env: Env): Hono<{ Bindings: Env; Variables: AuthedVars }
 
   // Bearer guard — audience-bound to the `/api/mcp` resource + requires the `mcp`
   // scope. Mounted BEFORE the MCP worker so it intercepts `/api/mcp` and rejects
-  // anything unauthenticated with 401 + the RFC 9728 WWW-Authenticate header.
-  sub.use('/api/mcp', withMcpAuth({ store, resource: RESOURCE, issuer: ISSUER, requiredScope: 'mcp' }));
+  // anything unauthenticated with 401 + the RFC 9728 WWW-Authenticate header. The
+  // `resourceMetadataUrl` points the challenge at the AUTHED resource PRM
+  // (`/.well-known/oauth-protected-resource/mcp`), NOT the bare top-level path the
+  // keyless worker owns.
+  sub.use(
+    '/api/mcp',
+    withMcpAuth({
+      store,
+      resource: RESOURCE,
+      issuer: ISSUER,
+      requiredScope: 'mcp',
+      resourceMetadataUrl: RESOURCE_METADATA_URL,
+    }),
+  );
 
   // The guarded JSON-RPC endpoint + authed server card, under `/api`.
   sub.route('/api', authedMcpWorker);
@@ -201,12 +223,17 @@ function authedAppFor(env: Env): Hono<{ Bindings: Env; Variables: AuthedVars }> 
 /**
  * The authed-MCP path prefixes the main app delegates to the per-env sub-app.
  *
- * Deliberately EXCLUDES the bare top-level `/.well-known/oauth-protected-resource` and
- * `/.well-known/oauth-authorization-server`: the keyless worker already serves those
- * (advertising the external api.crawl.cheap AS for the keyless flow) and must keep
- * doing so. The authed resource's own metadata is reachable at the resource-suffixed
- * `/.well-known/oauth-protected-resource/mcp` (served by createMcpOAuthRoutes) + the
- * authed server card at `/api/.well-known/mcp.json`.
+ * Deliberately EXCLUDES the bare top-level `/.well-known/oauth-protected-resource`
+ * (the PRM): the keyless worker already serves it (advertising the external
+ * api.crawl.cheap AS for the keyless flow) and must keep doing so. The AUTHED
+ * resource's own PRM is reachable at the resource-suffixed
+ * `/.well-known/oauth-protected-resource/mcp` (the `resourceMetadataUrl` the 401
+ * challenge points at) + the authed server card at `/api/.well-known/mcp.json`.
+ *
+ * The bare `/.well-known/oauth-authorization-server` (the ASM) is handled
+ * SEPARATELY — see `mountAuthedAsMetadata`, which must be registered in index.ts
+ * BEFORE the keyless ASM handler (Hono is first-match), because RFC 8414 discovery
+ * needs it to advertise the self-AS endpoints that live on THIS worker.
  */
 const AUTHED_PATHS = [
   '/.well-known/oauth-protected-resource/mcp',
@@ -221,26 +248,45 @@ const AUTHED_PATHS = [
   '/api/.well-known/mcp.json',
 ] as const;
 
+/** Forward a request to the per-env authed sub-app (shared by both mount helpers). */
+function delegateToAuthedApp<E extends { Bindings: Env }>(c: Context<E>): Response | Promise<Response> {
+  // `c.executionCtx` throws when the host didn't supply one (e.g. unit tests via
+  // `app.request()`); the sub-app's `fetch(req, env, ctx?)` accepts `undefined`.
+  let exec: Context<E>['executionCtx'] | undefined;
+  try {
+    exec = c.executionCtx;
+  } catch {
+    exec = undefined;
+  }
+  return authedAppFor(c.env as unknown as Env).fetch(c.req.raw, c.env as unknown as Env, exec);
+}
+
+/**
+ * Registers the AUTHED RFC 8414 Authorization-Server-Metadata (the ASM) at the bare
+ * `/.well-known/oauth-authorization-server`. MUST be called in `index.ts` BEFORE the
+ * keyless worker registers its own handler for that path — Hono is first-match, so the
+ * first-registered handler wins. The authed PRM (at `/.well-known/oauth-protected-resource/mcp`)
+ * lists `authorization_servers:["https://mcp.crawl.cheap"]`, and a spec-compliant MCP
+ * client's next hop is `${issuer}/.well-known/oauth-authorization-server`; that document
+ * must advertise the self-AS authorize/token/register endpoints (which live on THIS
+ * worker). Overriding the keyless worker's bare-ASM handler is non-destructive: the
+ * keyless MCP is fully OPEN (never issues a 401 / discovery challenge), and its PRM
+ * points keyless clients at api.crawl.cheap — whose OWN ASM they resolve, not this one.
+ * The keyless PRM (bare `/.well-known/oauth-protected-resource`) is left UNTOUCHED.
+ */
+export function mountAuthedAsMetadata<E extends { Bindings: Env }>(app: Hono<E>): void {
+  app.all('/.well-known/oauth-authorization-server', (c) => delegateToAuthedApp(c));
+}
+
 /**
  * Mounts the authed MCP surface onto the main worker app. Call once from `index.ts`
  * (after the keyless routes are registered, so first-match preserves the keyless
- * top-level discovery metadata). Delegates each authed path to the per-env sub-app
- * (built lazily), which runs the OAuth AS + bearer guard + MCP worker. Nothing here
- * touches the keyless `/mcp`, `/v2/mcp*`, or the keyless `/.well-known/*` metadata.
+ * top-level PRM). Delegates each authed path to the per-env sub-app (built lazily),
+ * which runs the OAuth AS + bearer guard + MCP worker. Nothing here touches the
+ * keyless `/mcp`, `/v2/mcp*`, or the keyless bare PRM metadata.
  */
 export function mountAuthedMcp<E extends { Bindings: Env }>(app: Hono<E>): void {
-  const delegate = (c: Context<E>) => {
-    // `c.executionCtx` throws when the host didn't supply one (e.g. unit tests via
-    // `app.request()`); the sub-app's `fetch(req, env, ctx?)` accepts `undefined`.
-    let exec: Context<E>['executionCtx'] | undefined;
-    try {
-      exec = c.executionCtx;
-    } catch {
-      exec = undefined;
-    }
-    return authedAppFor(c.env as unknown as Env).fetch(c.req.raw, c.env as unknown as Env, exec);
-  };
   for (const path of AUTHED_PATHS) {
-    app.all(path, (c) => delegate(c));
+    app.all(path, (c) => delegateToAuthedApp(c));
   }
 }

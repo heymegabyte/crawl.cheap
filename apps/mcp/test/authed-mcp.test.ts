@@ -21,9 +21,14 @@
  *     stub env: an unauthed `POST /api/mcp` is 401 + the discovery header, and the
  *     authed server card is served at `GET /api/.well-known/mcp.json`.
  *
- *  C) ADDITIVE guarantee: the keyless `/mcp` JSON-RPC surface + its keyless
- *     top-level `/.well-known/oauth-protected-resource` metadata are UNCHANGED by
- *     the authed mount (no auth required, no 401, still advertises api.crawl.cheap).
+ *  C) ADDITIVE guarantee: the keyless `/mcp` JSON-RPC surface + its keyless bare
+ *     `/.well-known/oauth-protected-resource` PRM are UNCHANGED by the authed mount
+ *     (no auth required, no 401, PRM still advertises api.crawl.cheap).
+ *
+ *  D) Discovery chain on the REAL app: the authed PRM is served at
+ *     `/.well-known/oauth-protected-resource/mcp` (the resourceMetadataUrl target), and
+ *     the bare `/.well-known/oauth-authorization-server` ASM is overridden to advertise
+ *     the AUTHED self-AS (mcp.crawl.cheap endpoints) — the second hop a client makes.
  *
  * Mirrors pdf.kitchen/src/worker/routes/authed-mcp.test.ts (the estate reference)
  * but exercises crawl.cheap's own adapted tools + mount + keyless preservation.
@@ -43,8 +48,9 @@ import { mountAuthedMcp } from '../src/routes/authed-mcp';
 import { listTools, toolError, type McpTool as CrawlMcpTool } from '../src/tools';
 import type { Env } from '../src/env';
 
-const ISSUER = 'https://crawl.cheap';
-const RESOURCE = 'https://crawl.cheap/api/mcp';
+const ISSUER = 'https://mcp.crawl.cheap';
+const RESOURCE = 'https://mcp.crawl.cheap/api/mcp';
+const RESOURCE_METADATA_URL = 'https://mcp.crawl.cheap/.well-known/oauth-protected-resource/mcp';
 const REDIRECT = 'https://client.example/cb';
 
 /** A faithful in-memory OAuthProviderStore — consumeAuthCode is atomic (check-and-set on `used`). */
@@ -144,7 +150,16 @@ function buildHarness(store: OAuthProviderStore): Hono {
       csrfSecret: () => 'integration-test-secret',
     }),
   );
-  app.use('/api/mcp', withMcpAuth({ store, resource: RESOURCE, issuer: ISSUER, requiredScope: 'mcp' }));
+  app.use(
+    '/api/mcp',
+    withMcpAuth({
+      store,
+      resource: RESOURCE,
+      issuer: ISSUER,
+      requiredScope: 'mcp',
+      resourceMetadataUrl: RESOURCE_METADATA_URL,
+    }),
+  );
   app.route(
     '/api',
     createMcpWorker({
@@ -279,8 +294,9 @@ describe('crawl.cheap authed MCP — full OAuth 2.1 flow over the real adapted t
       }),
     );
     expect(no.status).toBe(401);
-    expect(no.headers.get('www-authenticate') ?? '').toMatch(
-      /Bearer resource_metadata=".*\/\.well-known\/oauth-protected-resource"/,
+    // The challenge points at the AUTHED resource PRM (resourceMetadataUrl), NOT the bare path.
+    expect(no.headers.get('www-authenticate') ?? '').toBe(
+      `Bearer resource_metadata="${RESOURCE_METADATA_URL}"`,
     );
 
     // 9. A token for THIS resource is rejected for a DIFFERENT resource (RFC 8707 audience binding).
@@ -339,8 +355,9 @@ describe('crawl.cheap authed MCP — the REAL mounted app (mountAuthedMcp on pro
       stubEnv(),
     );
     expect(res.status).toBe(401);
-    expect(res.headers.get('www-authenticate') ?? '').toMatch(
-      /Bearer resource_metadata=".*\/\.well-known\/oauth-protected-resource"/,
+    // The REAL worker passes resourceMetadataUrl → challenge points at the authed PRM.
+    expect(res.headers.get('www-authenticate') ?? '').toBe(
+      `Bearer resource_metadata="${RESOURCE_METADATA_URL}"`,
     );
   });
 
@@ -414,5 +431,38 @@ describe('crawl.cheap authed MCP — ADDITIVE: keyless /mcp surface is UNCHANGED
     // The keyless metadata points at api.crawl.cheap (default when API_BASE unset) — NOT clobbered
     // by the authed mount (which serves its own PRM at /.well-known/oauth-protected-resource/mcp).
     expect(body.authorization_servers[0]).toContain('api.crawl.cheap');
+  });
+});
+
+describe('crawl.cheap authed MCP — discovery chain on the REAL production app (index.ts mount)', () => {
+  // A stub DB OBJECT is required (the authed sub-app is memoized in a WeakMap keyed by env.DB, and
+  // WeakMap keys must be objects). createD1OAuthStore is IO-free at construction + the metadata
+  // handlers are pure, so the stub is never queried.
+  const REAL_ENV = { DB: {} as unknown as D1Database } as unknown as Env;
+
+  it('authed PRM is served at /.well-known/oauth-protected-resource/mcp (resourceMetadataUrl target)', async () => {
+    const res = await app.request('/.well-known/oauth-protected-resource/mcp', {}, { ...REAL_ENV });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { resource: string; authorization_servers: string[] };
+    expect(body.resource).toBe(RESOURCE);
+    expect(body.authorization_servers).toEqual([ISSUER]);
+  });
+
+  it('bare /.well-known/oauth-authorization-server now serves the AUTHED self-AS (mcp.crawl.cheap endpoints) — the discovery second hop', async () => {
+    const res = await app.request('/.well-known/oauth-authorization-server', {}, { ...REAL_ENV });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      issuer: string;
+      authorization_endpoint: string;
+      token_endpoint: string;
+      registration_endpoint: string;
+    };
+    // The authed override (mountAuthedAsMetadata, registered before the keyless handler) wins.
+    expect(body.issuer).toBe(ISSUER);
+    expect(body.authorization_endpoint).toBe(`${ISSUER}/authorize`);
+    expect(body.token_endpoint).toBe(`${ISSUER}/token`);
+    expect(body.registration_endpoint).toBe(`${ISSUER}/register`);
+    // NOT the keyless external AS.
+    expect(body.token_endpoint).not.toContain('api.crawl.cheap');
   });
 });

@@ -14,7 +14,7 @@
     "@crawlcheap/engine": "workspace:*",
     "@sentry/cloudflare": "^11.5.0",
     "@theme.tools/auth": "file:../../vendor/theme-tools/theme.tools-auth-1.0.13.tgz",
-    "@theme.tools/mcp-auth": "file:../../vendor/theme-tools/theme.tools-mcp-auth-0.1.0.tgz",
+    "@theme.tools/mcp-auth": "file:../../vendor/theme-tools/theme.tools-mcp-auth-0.1.1.tgz",
     "@theme.tools/mcp-worker": "file:../../vendor/theme-tools/theme.tools-mcp-worker-0.2.2.tgz",
     "better-auth": "1.7.27",
     "drizzle-orm": "^0.45.4",
