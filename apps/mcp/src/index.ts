@@ -8,6 +8,8 @@ import {
 } from '@crawlcheap/engine';
 import type { Env } from './env';
 import { listTools, TOOLS, toolError, type ToolProfile } from './tools';
+import { mcpAuthRoutes } from './routes/mcp-auth-login';
+import { mountAuthedMcp } from './routes/authed-mcp';
 
 const sentryOptions = (env: Env) => ({ dsn: env.SENTRY_DSN, tracesSampleRate: 1.0 });
 
@@ -402,6 +404,16 @@ mount('/v2/mcp', 'full');
 mount('/mcp', 'full');
 mount('/v2/mcp-search', 'search');
 mount('/v2/mcp-keyless', 'keyless');
+
+// ── AUTHED MCP (ADDITIVE) ─────────────────────────────────────────────────────
+// Registered AFTER the keyless routes so Hono's first-match preserves the keyless
+// top-level `/.well-known/oauth-*` metadata. Adds: the Better Auth handler + `/login`
+// (`/api/mcp-auth/*`), the OAuth 2.1 AS (`/register`, `/authorize`, `/token`, `/revoke`,
+// resource PRM at `/.well-known/oauth-protected-resource/mcp`), and the guarded
+// `POST /api/mcp` (+ card at `/api/.well-known/mcp.json`). The keyless `/mcp`,
+// `/v2/mcp*`, and their tools are UNTOUCHED.
+app.route('/', mcpAuthRoutes);
+mountAuthedMcp(app);
 
 /** Exported for conformance tests (drives the Hono app without the Sentry wrapper). */
 export { app };

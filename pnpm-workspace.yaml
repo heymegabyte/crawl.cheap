@@ -19,4 +19,13 @@ allowBuilds:
 
 overrides:
   '@theme.tools/scheduling': 'file:vendor/theme-tools/theme.tools-scheduling-1.0.1.tgz'
+  # Estate default shared-utils for everything EXCEPT the auth stack. Pinned to 1.0.24
+  # because @theme.tools/telemetry@1.1.11 (via @crawlcheap/engine) pins it exactly to 1.0.24.
   '@theme-tools/shared-utils': 'file:vendor/theme-tools/theme-tools-shared-utils-1.0.24.tgz'
+  # The authed-MCP foundation (@theme.tools/auth@1.0.13 → @theme.tools/mcp-auth) declares
+  # shared-utils 1.0.31. Scoped so ONLY the auth subtree resolves 1.0.31 — telemetry keeps
+  # 1.0.24. (The ONLY auth subpath this repo imports — `oauth21-as` — has zero shared-utils
+  # coupling, so the two versions coexist with no runtime overlap.) Pins @theme.tools/auth so
+  # mcp-auth's dep resolves to the vendored 1.0.13 tarball.
+  '@theme.tools/auth': 'file:vendor/theme-tools/theme.tools-auth-1.0.13.tgz'
+  '@theme.tools/auth>@theme-tools/shared-utils': 'file:vendor/theme-tools/theme-tools-shared-utils-1.0.31.tgz'

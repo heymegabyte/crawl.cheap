@@ -24,6 +24,28 @@ export interface Env {
   GA_MEASUREMENT_ID?: string;
   GA_API_SECRET?: string;
   GTM_CONTAINER_ID?: string;
+
+  // ── AUTHED MCP (`POST /api/mcp`) — ADDITIVE; the keyless `/mcp` surface ignores these ──
+  /**
+   * Dedicated D1 for the authed MCP surface: Better Auth (`auth_*`) + the
+   * @theme.tools/mcp-auth OAuth 2.1 AS store (`oauth_*`). Bound as `DB` in
+   * wrangler.jsonc → database `crawl-cheap-auth`. Optional in the type because the
+   * keyless profiles never touch it; the authed routes require it at runtime.
+   */
+  DB?: D1Database;
+  /**
+   * HMAC secret Better Auth signs sessions with AND the consent-CSRF secret. Set via
+   * `wrangler secret put BETTER_AUTH_SECRET`. When unset, the authed MCP OAuth consent
+   * flow is effectively disabled (sessions cannot be verified) but the keyless MCP is
+   * unaffected.
+   */
+  BETTER_AUTH_SECRET?: string;
+  /** Optional Google sign-in for the Better Auth MCP login (same pattern as GitHub). */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  /** Optional GitHub sign-in for the Better Auth MCP login. */
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
 }
 
 export const DEFAULT_API_BASE = 'https://crawl-cheap-api.manhattan.workers.dev';

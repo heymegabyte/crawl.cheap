@@ -16,6 +16,22 @@
   // Worker-to-worker binding so crawl tools reach the REST API without a public hop (avoids CF 1042).
   "services": [{ "binding": "API", "service": "crawl-cheap-api" }],
 
+  // ADDITIVE: dedicated D1 for the AUTHED MCP surface (`POST /api/mcp`) — Better Auth
+  // (`auth_*`) + the @theme.tools/mcp-auth OAuth 2.1 AS store (`oauth_*`). Isolated from
+  // the API Worker's `crawl-cheap` DB (which uses a different bespoke multi-tenant auth
+  // schema), so the keyless MCP + the API's own auth are untouched. The migration lives
+  // in ./migrations (0001_better_auth.sql). NOTE: replace the placeholder database_id below
+  // after running `npx wrangler d1 create crawl-cheap-auth` (see REPORT). Local dev + the
+  // integration test create the local SQLite from the binding name — no remote id needed.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crawl-cheap-auth",
+      "database_id": "REPLACE_AFTER_wrangler_d1_create",
+      "migrations_dir": "migrations",
+    },
+  ],
+
   // Optional: bind "browser" (Browser Rendering) + "ai" (Workers AI) to enable
   // JS-rendered scrape + AI extraction from MCP tools. See apps/api/wrangler.jsonc.
 }
