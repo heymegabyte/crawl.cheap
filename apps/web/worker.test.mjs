@@ -91,3 +91,13 @@ test('/mcp fails closed with a 503 JSON-RPC error when the MCP binding is missin
   assert.equal(res.status, 503);
   assert.equal((await res.json()).error.code, -32603);
 });
+
+for (const page of ['index.html', 'app/index.html']) {
+  test(`${page} uses the shared cyan theme once after its local styles`, () => {
+    const html = readFileSync(new URL(`./public/${page}`, import.meta.url), 'utf8');
+    const links = html.match(/<link[^>]*href="\/theme-tools\.css(?:\?[^"]*)?"[^>]*>/g) ?? [];
+    assert.equal(links.length, 1);
+    assert.ok(html.indexOf(links[0]) > html.indexOf('</style>'));
+    assert.match(html, /--cyan:\s*var\(--tt-cyan,\s*#00e5ff\)/);
+  });
+}

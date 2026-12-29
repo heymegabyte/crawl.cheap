@@ -12,7 +12,6 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=ab0449902920" sizes="180x180" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/theme-tools.css?v=theme-tools-blog-1.0.0" />
 <style>
   :root {
     --bg: #060610;
@@ -20,11 +19,11 @@
     --ink: #eef2f7;
     --mut: #9aa3b5;
     --faint: #7b8498;
-    --cyan: #00e5ff;
-    --cyan2: #50aae3;
+    --cyan: var(--tt-cyan, #00e5ff);
+    --cyan2: var(--tt-cyan-2, #50aae3);
     --ember: #ff8a3d;
     --emerald: #2ecc71;
-    --violet: #7c3aed;
+    --violet: var(--tt-purple, #7c3aed);
     --danger: #ff5c7c;
     --line: rgba(255, 255, 255, 0.085);
     --line-hi: rgba(0, 229, 255, 0.34);

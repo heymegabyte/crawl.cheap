@@ -22,21 +22,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-<!-- @theme.tools design system — OKLCH tokens (fuegol fire-orange brand) + .tt-* component layer. Generated: apps/web/scripts/sync-theme-tools.mjs -->
-<link rel="stylesheet" href="/theme-tools.css?v=theme-tools-blog-1.0.0" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"crawl.cheap","applicationCategory":"DeveloperApplication","operatingSystem":"Cloudflare Workers","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Open-source, Cloudflare-native, Firecrawl-compatible web data platform.","url":"https://crawl.cheap/","license":"https://opensource.org/licenses/MIT"}
 </script>
 <style>
-  /* fuegol's legacy design tokens now ALIAS onto the @theme.tools OKLCH token layer
-     (theme-tools.css :root, carrying fuegol's real brand). One canonical token seam: the whole
-     page is driven by @theme.tools roles. Brand is preserved EXACTLY — fire-orange #ff8a3d stays
-     the primary/flame accent, cyan #00e5ff stays the genuine secondary. Fallbacks = original hexes. */
   :root{
     --bg:#060610; --bg2:#0b0b1a; --ink:#eef2f7; --mut:#9aa3b5; --faint:#7b8498;
-    --cyan:#00e5ff; --cyan2:#50aae3; --violet:#7c3aed;
-    /* accent ramp — cool cyan→violet (was fuego orange; kept var names for brevity) */
-    --flame1:#7c3aed; --flame2:#2b8fe0; --flame3:#00e5ff;
+    --cyan:var(--tt-cyan,#00e5ff); --cyan2:var(--tt-cyan-2,#50aae3); --violet:var(--tt-purple,#7c3aed);
+    /* Cyan to violet accent ramp. */
+    --flame1:var(--violet); --flame2:#2b8fe0; --flame3:var(--cyan);
     --line:rgba(255,255,255,.09); --glass:rgba(255,255,255,.035); --glass2:rgba(255,255,255,.055);
     --mono:var(--tt-mono,'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace);
     --disp:'Space Grotesk',system-ui,sans-serif;
