@@ -17,3 +17,7 @@
 - **TypeScript Strict**: Zero `any`, Zod validation on all external inputs, RFC 9457 `application/problem+json` error responses with W3C `traceparent`.
 - **UI & Accessibility**: 6 Playwright breakpoints (`320px`, `375px`, `768px`, `1024px`, `1280px`, `1536px`), dark-first `#060610` palette, APCA contrast `Lc >= 60`, `CLS = 0`, `INP <= 200ms`.
 - **Telemetry**: Langfuse `2500ms` fail-open timeout (`AbortSignal.timeout(2500)`), GTM Consent Mode v2 default-deny (`gcs=G100`), and zero leaked credentials/PII.
+
+## Branch compatibility
+
+The [branch integration](changes/integrate-crawl-branch-contracts/proposal.md) preserves the active contract and reconciles public theme and discovery changes.
