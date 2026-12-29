@@ -101,3 +101,11 @@ for (const page of ['index.html', 'app/index.html']) {
     assert.match(html, /--cyan:\s*var\(--tt-cyan,\s*#00e5ff\)/);
   });
 }
+
+test('the short discovery index links readers to the full corpus', () => {
+  const index = readFileSync(new URL('./public/llms.txt', import.meta.url), 'utf8');
+  assert.match(index, /\[llms-full\.txt\]\(https:\/\/crawl\.cheap\/llms-full\.txt\)/);
+  const corpus = readFileSync(new URL('./public/llms-full.txt', import.meta.url), 'utf8');
+  assert.match(corpus, /## Firecrawl v2-compatible REST API/);
+  assert.match(corpus, /https:\/\/api\.crawl\.cheap/);
+});

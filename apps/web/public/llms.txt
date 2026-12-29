@@ -3,6 +3,7 @@
 > Open-source, Cloudflare-native web data platform speaking 100% of the Firecrawl v2 (57 operations) and v1 (23 operations) API contract at 50% of Firecrawl's core monthly plan price.
 
 ## Core Endpoints & Discovery
+- [llms-full.txt](https://crawl.cheap/llms-full.txt) includes the API reference, examples and compatibility notes.
 - Production Web & Studio: https://crawl.cheap (Dashboard: https://crawl.cheap/app/)
 - Production API Base URL: https://api.crawl.cheap
 - Remote MCP Server (30 Tools, Streamable-HTTP): https://mcp.crawl.cheap/v2/mcp
