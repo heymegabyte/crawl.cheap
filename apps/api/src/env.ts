@@ -6,6 +6,8 @@ import type { BrowserSession } from './browser-do';
 /** Worker environment bindings + vars. All data-plane bindings are optional so the
  *  Worker deploys and serves the free static tier on a bare account. */
 export interface Env {
+  /** Unset in production. Select the reviewed upstream revision only on an isolated Worker. */
+  FIRECRAWL_V2_REVISION?: string;
   BROWSER?: BrowserQuickAction;
   AI?: WorkersAiBinding;
   CF_ACCOUNT_ID?: string;

@@ -27,8 +27,13 @@ function canonicalOpts(o: Record<string, unknown>): string {
   });
 }
 
-export async function cacheKey(url: string, options: Record<string, unknown>): Promise<string> {
-  return `cache/${await sha256hex(`${url}|${canonicalOpts(options)}`)}.json`;
+export async function cacheKey(
+  url: string,
+  options: Record<string, unknown>,
+  responseVersion?: string,
+): Promise<string> {
+  const prefix = responseVersion ? `cache/${responseVersion}` : 'cache';
+  return `${prefix}/${await sha256hex(`${url}|${canonicalOpts(options)}`)}.json`;
 }
 
 /** Return a cached Document if present and younger than maxAge (ms); else null. */

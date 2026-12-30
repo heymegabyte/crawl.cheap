@@ -13,6 +13,7 @@ import {
 import { extractMetadata } from './metadata';
 import { htmlToMarkdown, stripBase64Images } from './html-to-markdown';
 import { chunkMarkdown, computeTokenStats, extractJsonLd } from './chunker';
+import { extractProduct } from './extract-product';
 import { browserAvailable, browserQuickAction, browserScreenshot } from './browser';
 import { scrapeWithActions, puppeteerAvailable } from './interact';
 import { extractWithAI, extractAvailable } from './extract-ai';
@@ -144,8 +145,12 @@ export function synthesizeDeterministicJson(
 
 /** Scrape a single URL into a Firecrawl-compatible Document via the cheapest adequate tier.
  *  Post-processes every tier's output uniformly (e.g. removeBase64Images, default true). */
-export async function scrape(request: ScrapeRequest, env: EngineEnv): Promise<ScrapeResult> {
-  const result = await scrapeInner(request, env);
+export async function scrape(
+  request: ScrapeRequest,
+  env: EngineEnv,
+  productFormat: 'legacy' | 'variants' = 'legacy',
+): Promise<ScrapeResult> {
+  const result = await scrapeInner(request, env, productFormat);
   if ((request.removeBase64Images ?? true) !== false) {
     const doc = result.document;
     if (doc.markdown) doc.markdown = stripBase64Images(doc.markdown);
@@ -165,7 +170,11 @@ export async function scrape(request: ScrapeRequest, env: EngineEnv): Promise<Sc
   return result;
 }
 
-async function scrapeInner(request: ScrapeRequest, env: EngineEnv): Promise<ScrapeResult> {
+async function scrapeInner(
+  request: ScrapeRequest,
+  env: EngineEnv,
+  productFormat: 'legacy' | 'variants',
+): Promise<ScrapeResult> {
   const options = ScrapeRequestSchema.parse(request);
   const url = assertSafeUrl(options.url);
   assertSupportedSite(url);
@@ -356,6 +365,10 @@ async function scrapeInner(request: ScrapeRequest, env: EngineEnv): Promise<Scra
     );
   const branding = wantBranding ? extractBranding(root, finalUrl, metadata) : undefined;
 
+  const product =
+    formats.has('product') && productFormat === 'variants'
+      ? extractProduct(extractJsonLd(root), finalUrl)
+      : undefined;
   const content = selectContent(root, {
     onlyMainContent: options.onlyMainContent,
     includeTags: options.includeTags,
@@ -455,13 +468,16 @@ async function scrapeInner(request: ScrapeRequest, env: EngineEnv): Promise<Scra
     doc.video = [...videoUrls];
   }
   if (formats.has('product')) {
-    doc.product = {
-      name: metadata.ogTitle ?? metadata.title ?? 'Web Product',
-      description: metadata.ogDescription ?? metadata.description ?? summarize(markdown),
-      url: finalUrl,
-      image: metadata.ogImage ?? images[0] ?? null,
-      currency: 'USD',
-    };
+    doc.product =
+      productFormat === 'variants'
+        ? (product ?? null)
+        : {
+            name: metadata.ogTitle ?? metadata.title ?? 'Web Product',
+            description: metadata.ogDescription ?? metadata.description ?? summarize(markdown),
+            url: finalUrl,
+            image: metadata.ogImage ?? images[0] ?? null,
+            currency: 'USD',
+          };
   }
   if (formats.has('menu')) {
     const navItems = root

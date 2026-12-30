@@ -16,6 +16,10 @@ export const BatchScrapeRequestSchema = ScrapeOptionsSchema.extend({
 });
 export type BatchScrapeRequest = z.input<typeof BatchScrapeRequestSchema>;
 
+export const V2BatchScrapeRequestSchema = BatchScrapeRequestSchema.extend({
+  ignoreInvalidURLs: z.boolean().default(false),
+});
+
 export const BatchScrapeJobResponseSchema = z.object({
   success: z.literal(true),
   id: z.string(),

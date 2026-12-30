@@ -3,6 +3,7 @@ import { ScrapeRequestSchema, ActionSchema } from '@crawlcheap/contracts';
 import { scrape, SsrfError, ActionError, UnsupportedSiteError } from '@crawlcheap/engine';
 import { z } from 'zod';
 import { engineEnv, type Env } from '../env';
+import { documentForRevision, usesDecemberV2 } from '../lib/firecrawl-contract';
 import { trackChange } from '../lib/change';
 import { cacheKey, readCache, writeCache } from '../lib/cache';
 import { fail, parseBody, assertUuidOrFail } from '../lib/respond';
@@ -45,6 +46,8 @@ route.post('/scrape', async (c) => {
   const ct = fmts.find(
     (f) => f === 'changeTracking' || (typeof f === 'object' && f.type === 'changeTracking'),
   );
+  const candidate = usesDecemberV2(c.env);
+  const wantsVariants = candidate && fmts.includes('product');
   const hasActions = Array.isArray(parsed.data.actions) && parsed.data.actions.length > 0;
   // changeTracking must run fresh (it diffs against history); actions have side effects.
   const cacheable = Boolean(c.env.ARTIFACTS) && !ct && !hasActions;
@@ -53,7 +56,11 @@ route.post('/scrape', async (c) => {
   const zeroRetention = parsed.data.zeroDataRetention === true;
   const key =
     cacheable || isLockdown
-      ? await cacheKey(parsed.data.url, parsed.data as Record<string, unknown>)
+      ? await cacheKey(
+          parsed.data.url,
+          parsed.data as Record<string, unknown>,
+          wantsVariants ? 'product-variants-v1' : undefined,
+        )
       : null;
 
   try {
@@ -64,9 +71,12 @@ route.post('/scrape', async (c) => {
       const r2Cached = key
         ? await readCache(c.env, key, maxAge > 0 ? maxAge : 7 * 86400_000)
         : null;
-      const memCached = [...recentScrapeJobs.values()].find(
-        (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
-      );
+      // The URL-only recent-job index cannot establish the product response revision.
+      const memCached = wantsVariants
+        ? null
+        : [...recentScrapeJobs.values()].find(
+            (d) => d.url === parsed.data.url || d.metadata?.sourceURL === parsed.data.url,
+          );
       const hit = r2Cached ?? memCached ?? null;
       if (!hit) {
         return fail(
@@ -79,7 +89,10 @@ route.post('/scrape', async (c) => {
       c.header('x-crawlcheap-strategy', 'cache-lockdown');
       return c.json({
         success: true as const,
-        data: { ...hit, metadata: { ...hit.metadata, cacheState: 'hit' as const } },
+        data: {
+          ...documentForRevision(hit, candidate),
+          metadata: { ...hit.metadata, cacheState: 'hit' as const },
+        },
         scrape_id: crypto.randomUUID(),
       });
     }
@@ -105,7 +118,11 @@ route.post('/scrape', async (c) => {
       }
     }
 
-    const { document, strategy } = await scrape(parsed.data, engineEnv(c.env));
+    const { document, strategy } = await scrape(
+      parsed.data,
+      engineEnv(c.env),
+      candidate ? 'variants' : 'legacy',
+    );
     c.header('x-crawlcheap-strategy', strategy);
     if (key && maxAge > 0) document.metadata = { ...document.metadata, cacheState: 'miss' };
 
@@ -196,7 +213,7 @@ route.get('/scrape/:jobId', async (c) => {
   const durable = await getScrapeJob(c.env.DB, jobId);
   const doc = durable?.document ?? recentScrapeJobs.get(jobId);
   if (!doc) return fail(c, 404, 'Scrape job not found.', 'BAD_REQUEST');
-  return c.json({ success: true as const, data: doc });
+  return c.json({ success: true as const, data: documentForRevision(doc, usesDecemberV2(c.env)) });
 });
 
 // POST /v2/scrape/:jobId/interact — interact with the browser session associated with a scrape job

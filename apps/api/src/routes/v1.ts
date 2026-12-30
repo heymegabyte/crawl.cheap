@@ -18,6 +18,7 @@ import {
   UnsupportedSiteError,
 } from '@crawlcheap/engine';
 import { engineEnv, type Env } from '../env';
+import { documentForRevision } from '../lib/firecrawl-contract';
 import { fail, parseBody, assertUuidOrFail } from '../lib/respond';
 import { requireAuth, type Vars } from '../lib/auth';
 import { allowDemo } from '../lib/ratelimit';
@@ -132,7 +133,7 @@ route.get('/scrape/:jobId', async (c) => {
   const durable = await getScrapeJob(c.env.DB, jobId);
   const doc = durable?.document ?? recentScrapeJobs.get(jobId);
   if (!doc) return fail(c, 404, 'Scrape job not found.', 'BAD_REQUEST');
-  return c.json({ success: true as const, data: doc });
+  return c.json({ success: true as const, data: documentForRevision(doc, false) });
 });
 
 // 2. POST /v1/map

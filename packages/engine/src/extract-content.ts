@@ -105,6 +105,11 @@ export function extractAttributes(
   });
 }
 
+function resolveWebUrl(raw: string | undefined, baseUrl: string): string | undefined {
+  const resolved = resolveUrl(raw, baseUrl);
+  return /^https?:/i.test(resolved) ? resolved : undefined;
+}
+
 /** Extract structured branding signals (logo, favicon, colors, fonts, brand name) from HTML. */
 export function extractBranding(
   root: HTMLElement,
@@ -114,6 +119,7 @@ export function extractBranding(
   const themeColor =
     root.querySelector('meta[name="theme-color"]')?.getAttribute('content') ?? '#00E5FF';
   let logoUrl: string | undefined;
+  let logoElement: HTMLElement | undefined;
   for (const img of root.querySelectorAll('img')) {
     const src = img.getAttribute('src') ?? '';
     const alt = (img.getAttribute('alt') ?? '').toLowerCase();
@@ -123,10 +129,32 @@ export function extractBranding(
       (src.toLowerCase().includes('logo') || alt.includes('logo') || cls.includes('logo'))
     ) {
       logoUrl = resolveUrl(src, baseUrl) || undefined;
-      if (logoUrl) break;
+      if (logoUrl) {
+        logoElement = img;
+        break;
+      }
     }
   }
+  const logo = resolveWebUrl(logoUrl, baseUrl);
+  const favicon = resolveWebUrl(meta.favicon, baseUrl);
+  const ogImage = resolveWebUrl(meta.ogImage, baseUrl);
+  const images = {
+    ...(logo && logoElement
+      ? {
+          logo,
+          logoHref: resolveWebUrl(logoElement.closest('a')?.getAttribute('href'), baseUrl) ?? null,
+          logoAlt:
+            logoElement.getAttribute('alt')?.trim() ||
+            logoElement.getAttribute('aria-label')?.trim() ||
+            null,
+        }
+      : {}),
+    ...(favicon ? { favicon } : {}),
+    ...(ogImage ? { ogImage } : {}),
+  };
+
   return {
+    ...(Object.keys(images).length > 0 ? { images } : {}),
     brandName: meta.ogSiteName ?? meta.title ?? new URL(baseUrl).hostname,
     logo: logoUrl ?? meta.favicon ?? meta.ogImage ?? null,
     favicon: meta.favicon ?? null,
