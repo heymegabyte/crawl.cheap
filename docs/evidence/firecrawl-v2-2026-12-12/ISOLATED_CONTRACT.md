@@ -1,5 +1,16 @@
 # December Firecrawl contract fixture run
 
+## Integration on main
+
+The prior rehearsal below describes the review branch. Main keeps the released
+batch default, product shape and upstream pin. The isolated fixture supplies
+`FIRECRAWL_V2_REVISION=2026-12-12` directly as a Worker binding. A request
+cannot select the revision. The retained-schema comparison runs even without
+the candidate file. Both candidate cases require the unchanged file and digest
+below. Production promotion still requires the coordinated release decision.
+
+## Review branch evidence
+
 The exact candidate v2 document `c219853b42176dc2361cfce8d969811d8678de1c6b452505bdb9bad57282cb3d`
 and accepted v1 document were exercised through the repository contract runner
 and the real Hono API entrypoint. Only synthetic HTML and provider responses
