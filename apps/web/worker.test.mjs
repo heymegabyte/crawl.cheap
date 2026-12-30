@@ -92,6 +92,82 @@ test('/mcp fails closed with a 503 JSON-RPC error when the MCP binding is missin
   assert.equal((await res.json()).error.code, -32603);
 });
 
+// The OAuth 2.1 discovery + authorization-server + authed-MCP surface forwards to the
+// MCP Worker so the CF MCP portal can discover + authenticate at the apex origin
+// (https://crawl.cheap/mcp). These MUST stay in sync with run_worker_first in
+// wrangler.jsonc. The MCP Worker is where these paths actually resolve (verified live
+// at mcp.crawl.cheap) — the forward just makes them reachable at the apex too.
+const OAUTH_FORWARDED = [
+  '/.well-known/oauth-protected-resource',
+  '/.well-known/oauth-protected-resource/mcp',
+  '/.well-known/oauth-authorization-server',
+  '/authorize',
+  '/authorize/consent',
+  '/token',
+  '/register',
+  '/revoke',
+  '/login',
+  '/api/mcp',
+  '/api/mcp-auth/sign-in/email',
+  '/api/mcp-auth/callback/github',
+  '/api/.well-known/mcp.json',
+];
+
+for (const path of OAUTH_FORWARDED) {
+  test(`forwards OAuth/authed-MCP path ${path} to the MCP binding, not assets`, async () => {
+    let mcpHit = null;
+    const request = new Request(origin + path);
+    const expected = new Response('from-mcp-worker');
+    const actual = await worker.fetch(request, {
+      MCP: {
+        fetch(input) {
+          mcpHit = new URL(input.url).pathname;
+          return expected;
+        },
+      },
+      ASSETS: {
+        fetch() {
+          throw new Error(`assets must not be hit for ${path}`);
+        },
+      },
+    });
+    assert.equal(actual, expected);
+    assert.equal(mcpHit, path);
+  });
+}
+
+// REGRESSION GUARD: the apex keeps serving its OWN static .well-known assets. These
+// paths do NOT exist on the MCP Worker, so forwarding them would 404 them. They must
+// fall through to the asset binding, never the MCP binding.
+const STATIC_WELL_KNOWN = [
+  '/.well-known/security.txt',
+  '/.well-known/ai-plugin.json',
+  '/.well-known/mcp.json',
+  '/.well-known/agent-card.json',
+  '/.well-known/agent.json',
+];
+
+for (const path of STATIC_WELL_KNOWN) {
+  test(`static asset ${path} falls through to ASSETS, never the MCP binding`, async () => {
+    const request = new Request(origin + path);
+    const expected = new Response('static-asset');
+    const actual = await worker.fetch(request, {
+      ASSETS: {
+        fetch(input) {
+          assert.equal(input, request);
+          return expected;
+        },
+      },
+      MCP: {
+        fetch() {
+          throw new Error(`MCP must not be hit for static asset ${path}`);
+        },
+      },
+    });
+    assert.equal(actual, expected);
+  });
+}
+
 for (const page of ['index.html', 'app/index.html']) {
   test(`${page} uses the shared cyan theme once after its local styles`, () => {
     const html = readFileSync(new URL(`./public/${page}`, import.meta.url), 'utf8');

@@ -3,13 +3,33 @@
   "name": "crawl-cheap-web",
   "main": "worker.mjs",
   "compatibility_date": "2026-09-23",
-  // The Worker runs first ONLY for /api/health (liveness) and /mcp + /mcp/*
-  // (forwarded to the crawl-cheap-mcp Worker); every other path serves static
-  // assets unchanged.
+  // The Worker runs first for /api/health (liveness), the keyless MCP (/mcp + /mcp/*),
+  // AND the OAuth 2.1 discovery + authorization-server + authed-MCP surface (forwarded
+  // to the crawl-cheap-mcp Worker so the CF MCP portal can discover + authenticate at
+  // this apex origin); every other path serves static assets unchanged. These MUST stay
+  // in sync with `forwardsToMcp()` in worker.mjs. The apex keeps its OWN static
+  // /.well-known/{security.txt,ai-plugin.json,mcp.json,agent-card.json,agent.json}
+  // assets — only the OAuth-owned .well-known docs are listed here.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/health", "/mcp", "/mcp/*"],
+    "run_worker_first": [
+      "/api/health",
+      "/mcp",
+      "/mcp/*",
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-protected-resource/mcp",
+      "/.well-known/oauth-authorization-server",
+      "/authorize",
+      "/authorize/consent",
+      "/token",
+      "/register",
+      "/revoke",
+      "/login",
+      "/api/mcp",
+      "/api/mcp-auth/*",
+      "/api/.well-known/mcp.json",
+    ],
   },
   "observability": { "enabled": true },
   "workers_dev": true,
