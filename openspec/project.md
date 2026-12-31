@@ -21,3 +21,7 @@
 ## Branch compatibility
 
 The [branch integration](changes/integrate-crawl-branch-contracts/proposal.md) preserves the active contract and reconciles public theme and discovery changes.
+
+## First visit on narrow screens
+
+The [first-visit change](changes/keep-trial-and-migration-actions-reachable/proposal.md) covers choosing a sample or reading migration instructions from the homepage. Use the shared browser checks in theme.tools and verify the intended step separately. Keep API, authentication and publishing work with their existing owners.

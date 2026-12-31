@@ -27,7 +27,7 @@
 </script>
 <style>
   :root{
-    --bg:#060610; --bg2:#0b0b1a; --ink:#eef2f7; --mut:#9aa3b5; --faint:#7b8498;
+    --bg:#060610; --bg2:#0b0b1a; --ink:#eef2f7; --mut:#9aa3b5; --faint:var(--tt-faint,var(--mut));
     --cyan:var(--tt-cyan,#00e5ff); --cyan2:var(--tt-cyan-2,#50aae3); --violet:var(--tt-purple,#7c3aed);
     /* Cyan to violet accent ramp. */
     --flame1:var(--violet); --flame2:#2b8fe0; --flame3:var(--cyan);
@@ -53,7 +53,7 @@
   code,pre{font-family:var(--mono)}
 
   /* Nav */
-  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,6,16,.78);
+  body > nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,6,16,.78);
     border-bottom:1px solid var(--line)}
   nav .wrap{display:flex;align-items:center;gap:24px;height:96px}
   .brand{display:flex;align-items:center;gap:10px;font-family:var(--disp);font-weight:700;font-size:20px;line-height:1}
@@ -83,9 +83,9 @@
 
   /* Hero */
   header{position:relative;padding:86px 0 64px;overflow:hidden}
-  .orb{position:absolute;top:-120px;right:-80px;width:520px;height:520px;border-radius:50%;z-index:0;
+  .orb{pointer-events:none;position:absolute;top:-120px;right:-80px;width:520px;height:520px;border-radius:50%;z-index:-1;
     background:conic-gradient(from 0deg,var(--flame1),var(--flame3),var(--cyan),var(--violet),var(--flame1));
-    filter:blur(90px);opacity:.28;animation:spin 26s linear infinite}
+    filter:blur(90px);opacity:.14;animation:spin 26s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cyan);
     border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.06);padding:6px 13px;border-radius:999px;font-weight:600}
@@ -103,7 +103,7 @@
   /* Code card */
   .card{background:linear-gradient(180deg,var(--glass2),var(--glass));border:1px solid var(--line);
     border-radius:16px;backdrop-filter:blur(8px)}
-  .codecard{box-shadow:0 30px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset}
+  .codecard{background-color:var(--tt-panel,var(--bg2));box-shadow:0 30px 80px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset}
   .codecard .bar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--line)}
   .codecard .bar i{width:11px;height:11px;border-radius:50%;background:#2a2a3a}
   .codecard .bar span{margin-left:auto;font:600 11.5px var(--mono);color:var(--faint)}
@@ -205,11 +205,62 @@
 </style>
 <!-- @theme.tools component layer — linked AFTER the inline <style> so .tt-* wins where applied. -->
 <link rel="stylesheet" href="/theme-tools.css" />
+<style>
+  /* The menu is one item in this site's header. Anchor its panels to the row. */
+  body > nav .tt-mm{position:static}
+  body > nav .brand{min-width:0}
+  body > nav .brand-logo{min-width:0;flex-shrink:1;object-position:left}
+  body > nav .links{flex-shrink:0}
+  @media(max-width:720px){
+    body > nav .wrap{flex-wrap:wrap;gap:8px;padding-inline:12px;min-height:76px;height:auto;padding-block:8px}
+    body > nav .brand{flex:1 1 0;min-width:min(105px,35%)}
+    body > nav .links{gap:8px}
+    body > nav .tt-nav__cta{padding-inline:10px}
+    body > nav .tt-mm__bar{inset-inline:10px}
+  }
+  @media(max-width:540px){
+    h1.hero{font-size:clamp(1.8rem,.25rem + 8vw,2.6rem)}
+    h2.sec{font-size:clamp(1.4rem,1rem + 2.25vw,1.8rem)}
+  }
+  @media(min-width:721px){
+    body > nav .tt-mm__group{position:static}
+    body > nav .tt-mm__panel{left:50%;translate:-50% 0;min-width:0;width:min(820px,100% - 32px);max-height:70vh;overflow:auto}
+  }
+  #demo,#migrate{scroll-margin-top:88px}
+  @media(min-width:901px){
+    header .heroGrid{grid-template-columns:minmax(min-content,1.1fr) minmax(0,.9fr)}
+    h1.hero{overflow-wrap:break-word}
+  }
+  .wrap{overflow-wrap:anywhere}
+  #observability p a{text-decoration:underline;text-underline-offset:.18em}
+  main pre[tabindex]{scroll-margin-top:160px}
+  main pre[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+  #compat .tt-comparison__scroll{margin-top:12px;overflow-wrap:normal;scroll-margin-top:160px}
+  #compat table{min-width:496px;table-layout:fixed;margin-top:16px}
+  #compat :is(th,td){overflow-wrap:anywhere}
+  #compat th:first-child{width:clamp(184px,31%,320px)}
+  #compat th:nth-child(2){width:calc(3em + 48px)}
+  #compat td:first-child code{display:inline-block;max-width:100%;vertical-align:top}
+  #compat td :is(.ok,.soon){white-space:nowrap}
+  @media(max-width:720px){#compat :is(th,td){padding-inline:6px}}
+  .heroGrid > *,.estGrid > *,.bento > *,.prices > *,.demo > *{min-width:0}
+  .wrap :is(.tt-btn,.tt-tag){white-space:normal;max-width:100%}
+  .wrap .tt-btn{justify-content:center;text-align:center}
+  .wrap .seg,.codecard .bar{flex-wrap:wrap}
+  .calcRow > *,.estGrid input,.estGrid select{max-width:100%}
+  .wrap .tt-bib-drawer__left{min-width:0;flex-wrap:wrap}
+  .wrap .tt-bib-drawer__right{max-width:100%}
+  @media(max-width:520px){
+    header{padding-top:44px}
+    .heroGrid .cta > a{width:100%}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  }
+</style>
 </head>
 <body>
 <nav><div class="wrap">
   <a class="brand" href="/" aria-label="crawl.cheap home">
-    <img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="308" height="58" alt="crawl.cheap" />
+    <img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="308" height="58" alt="" />
     <span class="wm sr-only">crawl<span class="accent">.cheap</span></span>
   </a>
   <nav class="tt-mm" aria-label="Explore &amp; Guides Mega-Menu" data-tt-mm-root data-tt-mm-uid="ttmm-nav">
@@ -259,6 +310,7 @@
   </div>
 </div></nav>
 
+<main>
 <header><div class="wrap">
   <div class="orb"></div>
   <div class="heroGrid">
@@ -279,7 +331,7 @@
     </div>
     <div class="card codecard reveal">
       <div class="bar"><i></i><i></i><i></i><span>terminal</span><button type="button" class="code-copy-btn" data-copy-target="heroCodeBlock" style="margin-left:10px;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);border-radius:6px;padding:2px 8px;font:600 11px var(--mono);cursor:pointer;">Copy</button></div>
-<pre class="code" id="heroCodeBlock"><span class="c"># Scrape any page to clean Markdown — no signup</span>
+<pre class="code" id="heroCodeBlock" tabindex="0" role="group" aria-label="Sample scrape request"><span class="c"># Scrape any page to clean Markdown — no signup</span>
 <span class="k">curl</span> -X POST https://api.crawl.cheap/<span class="m">v2/scrape</span> \
   -H <span class="s">'content-type: application/json'</span> \
   -d <span class="s">'{"url":"https://example.com",
@@ -299,15 +351,15 @@
     <button data-l="py">Python SDK</button>
     <button data-l="curl">cURL / REST</button>
   </div>
-<pre class="diff" id="mig-ts"><span class="c">// @mendable/firecrawl-js — change the constructor, keep every call</span>
+<pre class="diff" id="mig-ts" tabindex="0" role="group" aria-label="TypeScript migration"><span class="c">// @mendable/firecrawl-js — change the constructor, keep every call</span>
 <span class="del">- const app = new Firecrawl({ apiKey: 'fc-...' });</span>
 <span class="add">+ const app = new Firecrawl({ apiKey: 'cc_live_...', apiUrl: 'https://api.crawl.cheap' });</span>
 <span class="c">  await app.scrape('https://example.com', { formats: ['markdown'] }); // unchanged</span></pre>
-<pre class="diff" id="mig-py" hidden><span class="c"># firecrawl-py — same client, new api_url + key</span>
+<pre class="diff" id="mig-py" tabindex="0" role="group" aria-label="Python migration" hidden><span class="c"># firecrawl-py — same client, new api_url + key</span>
 <span class="del">- app = Firecrawl(api_key="fc-...")</span>
 <span class="add">+ app = Firecrawl(api_key="cc_live_...", api_url="https://api.crawl.cheap")</span>
 <span class="c">  app.scrape("https://example.com", formats=["markdown"])  # unchanged</span></pre>
-<pre class="diff" id="mig-curl" hidden><span class="c"># Raw REST — swap the host and the bearer token</span>
+<pre class="diff" id="mig-curl" tabindex="0" role="group" aria-label="REST migration" hidden><span class="c"># Raw REST — swap the host and the bearer token</span>
 <span class="del">- curl https://api.firecrawl.dev/v2/scrape -H 'Authorization: Bearer fc-...'</span>
 <span class="add">+ curl https://api.crawl.cheap/v2/scrape  -H 'Authorization: Bearer cc_live_...'</span></pre>
   <p class="note">Your existing Firecrawl key is never automatically valid — issue a crawl.cheap key (free, instant, below). The <code>FIRECRAWL_API_URL</code> / <code>FIRECRAWL_API_KEY</code> env conventions are honored too.</p>
@@ -402,7 +454,8 @@
 
 <section id="compat"><div class="wrap reveal">
   <span class="eyebrow">Compatibility</span>
-  <h2 class="sec">What's live today.</h2>
+  <h2 class="sec" id="compat-heading">What's live today.</h2>
+  <div class="tt-comparison__scroll" role="region" aria-labelledby="compat-heading" tabindex="0">
   <table>
     <tr><th>Endpoint</th><th>Status</th><th>Engine</th></tr>
     <tr><td><code>POST /v2/scrape</code> · <code>/v1/scrape</code></td><td><span class="ok">● live</span></td><td>static + Cloudflare "Markdown for Agents" + Browser Rendering + Workers AI JSON/Branding</td></tr>
@@ -421,6 +474,7 @@
     <tr><td>Remote MCP (<code>/v2/mcp</code>, <code>/v2/mcp-search</code>, <code>/v2/mcp-keyless</code>)</td><td><span class="ok">● live</span></td><td>Streamable-HTTP JSON-RPC · all 30 pinned firecrawl_* tools</td></tr>
     <tr><td>7-Rail Observability &amp; Catalog (<code>/v2/telemetry/status</code>, <code>/v2/catalog</code>)</td><td><span class="ok">● live</span></td><td>@theme.tools/telemetry · Sentry · PostHog · GA4 · GTM · Langfuse Safe (2500ms) · Promptfoo</td></tr>
   </table>
+  </div>
 </div></section>
 
 <section id="integrations"><div class="wrap reveal">
@@ -441,7 +495,7 @@
   </div>
   <div style="position:relative">
     <button type="button" class="code-copy-btn" data-copy-target="intSnippetBox" style="position:absolute;top:14px;right:14px;background:rgba(0,229,255,0.12);border:1px solid rgba(0,229,255,0.34);color:var(--cyan);border-radius:7px;padding:4px 10px;font:600 11.5px var(--mono);cursor:pointer;">Copy</button>
-    <pre class="diff" id="intSnippetBox">import { FirecrawlLoader } from '@langchain/community/document_loaders/web/firecrawl';
+    <pre class="diff" id="intSnippetBox" tabindex="0" role="group" aria-label="Integration example">import { FirecrawlLoader } from '@langchain/community/document_loaders/web/firecrawl';
 
 const loader = new FirecrawlLoader({
   url: 'https://example.com',
@@ -479,13 +533,13 @@ const docs = await loader.load();</pre>
   <div class="heroGrid" style="margin-top:28px">
     <div class="card codecard">
       <div class="bar"><i></i><i></i><i></i><span>get a free key</span></div>
-<pre class="code"><span class="k">curl</span> -X POST https://api.crawl.cheap/<span class="m">v2/keys</span> \
+<pre class="code" tabindex="0" role="group" aria-label="Request a key"><span class="k">curl</span> -X POST https://api.crawl.cheap/<span class="m">v2/keys</span> \
   -d <span class="s">'{"name":"my-app"}'</span>
 <span class="c"># → { "apiKey": "cc_live_…", "monthlyCredits": 1000 }</span></pre>
     </div>
     <div class="card codecard">
       <div class="bar"><i></i><i></i><i></i><span>use it anywhere</span></div>
-<pre class="code"><span class="c"># TypeScript</span>
+<pre class="code" tabindex="0" role="group" aria-label="TypeScript request"><span class="c"># TypeScript</span>
 <span class="k">const</span> r = <span class="k">await</span> fetch(<span class="s">'https://api.crawl.cheap/v2/crawl'</span>, {
   method:<span class="s">'POST'</span>,
   headers:{ authorization:<span class="s">`Bearer ${key}`</span> },
@@ -619,8 +673,10 @@ const docs = await loader.load();</pre>
   </section>
 </div>
 
+</main>
+
 <footer><div class="wrap">
-  <a class="brand" href="/" aria-label="crawl.cheap home"><img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="212" height="40" alt="crawl.cheap" /><span class="wm sr-only">crawl<span class="accent">.cheap</span></span></a>
+  <a class="brand" href="/" aria-label="crawl.cheap home"><img class="brand-logo" src="/assets/crawl-cheap-nav-logo.png" width="212" height="40" alt="" /><span class="wm sr-only">crawl<span class="accent">.cheap</span></span></a>
   <span>The web data engine for AI.</span>
   <a href="https://github.com/heymegabyte/crawl.cheap" style="margin-left:auto">GitHub</a>
   <a href="https://api.crawl.cheap">API</a>
